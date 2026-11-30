@@ -1,0 +1,201 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* beep_sms
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 17.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-28 22:14+0000\n"
+"PO-Revision-Date: 2026-11-28 22:14+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: beep_sms
+#: model:ir.model.fields,field_description:beep_sms.field_res_partner__beep_sms_consent
+#: model:ir.model.fields,field_description:beep_sms.field_res_users__beep_sms_consent
+msgid "Agrees to SMS about invoices"
+msgstr "Anakubali SMS kuhusu ankara"
+
+#. module: beep_sms
+#: model:ir.model.fields,field_description:beep_sms.field_beep_sms_config__api_key_sealed
+msgid "Api Key Sealed"
+msgstr ""
+
+#. module: beep_sms
+#: model:ir.actions.act_window,name:beep_sms.action_beep_sms_config
+#: model:ir.ui.menu,name:beep_sms.menu_beep_sms_config
+#: model_terms:ir.ui.view,arch_db:beep_sms.view_beep_sms_config_form
+msgid "Beep SMS"
+msgstr "Beep SMS"
+
+#. module: beep_sms
+#: model:ir.model.fields,field_description:beep_sms.field_beep_sms_config__api_key
+msgid "Beep SMS API key"
+msgstr "Ufunguo wa API wa Beep SMS"
+
+#. module: beep_sms
+#: model:ir.model,name:beep_sms.model_beep_sms_config
+msgid "Beep SMS settings"
+msgstr "Mipangilio ya Beep SMS"
+
+#. module: beep_sms
+#: model:ir.model,name:beep_sms.model_res_company
+msgid "Companies"
+msgstr "Kampuni"
+
+#. module: beep_sms
+#: model:ir.model.fields,field_description:beep_sms.field_beep_sms_config__company_id
+msgid "Company"
+msgstr "Kampuni"
+
+#. module: beep_sms
+#: model_terms:ir.ui.view,arch_db:beep_sms.view_beep_sms_config_form
+msgid "Connection"
+msgstr "Muunganisho"
+
+#. module: beep_sms
+#: model:ir.model,name:beep_sms.model_res_partner
+msgid "Contact"
+msgstr "Mwasiliani"
+
+#. module: beep_sms
+#: model:ir.model.fields,field_description:beep_sms.field_beep_sms_config__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: beep_sms
+#: model:ir.model.fields,field_description:beep_sms.field_beep_sms_config__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: beep_sms
+#: model:ir.model.fields,field_description:beep_sms.field_beep_sms_config__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: beep_sms
+#: model:ir.model.fields,help:beep_sms.field_beep_sms_config__api_key
+msgid ""
+"From your Beep SMS account (API keys). Leave empty to keep the saved key."
+msgstr "Kutoka kwenye akaunti yako ya Beep SMS (funguo za API). Acha tupu ili kuhifadhi ufunguo uliopo."
+
+#. module: beep_sms
+#: model:ir.model.fields,field_description:beep_sms.field_beep_sms_config__id
+msgid "ID"
+msgstr ""
+
+#. module: beep_sms
+#: model:ir.actions.act_window,name:beep_sms.action_beep_sms_jobs
+#: model:ir.ui.menu,name:beep_sms.menu_beep_sms_jobs
+msgid "Invoice SMS"
+msgstr "SMS za ankara"
+
+#. module: beep_sms
+#: model_terms:ir.ui.view,arch_db:beep_sms.view_beep_sms_config_form
+msgid "Invoices"
+msgstr "Ankara"
+
+#. module: beep_sms
+#: model:ir.model,name:beep_sms.model_account_move
+msgid "Journal Entry"
+msgstr "Ingizo la jarida"
+
+#. module: beep_sms
+#: model:ir.model.fields,field_description:beep_sms.field_beep_sms_config__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: beep_sms
+#: model:ir.model.fields,field_description:beep_sms.field_beep_sms_config__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: beep_sms
+#: model:ir.model.fields,field_description:beep_sms.field_beep_sms_config__status_text
+msgid "Last check"
+msgstr "Ukaguzi wa mwisho"
+
+#. module: beep_sms
+#: model:ir.model.constraint,message:beep_sms.constraint_beep_sms_config_company_uniq
+msgid "One Beep SMS configuration per company."
+msgstr "Mpangilio mmoja wa Beep SMS kwa kila kampuni."
+
+#. module: beep_sms
+#: model:ir.model,name:beep_sms.model_sms_sms
+msgid "Outgoing SMS"
+msgstr "SMS zinazotoka"
+
+#. module: beep_sms
+#: model:ir.model.fields,field_description:beep_sms.field_beep_sms_config__tpl_paid
+msgid "Paid invoice SMS"
+msgstr "SMS ya ankara iliyolipwa"
+
+#. module: beep_sms
+#: model:ir.model.fields,help:beep_sms.field_beep_sms_config__tpl_post
+msgid "Plain text. Marks: {company}, {customer}, {invoice}, {amount}, {kra}."
+msgstr "Maandishi matupu. Alama: {company}, {customer}, {invoice}, {amount}, {kra}."
+
+#. module: beep_sms
+#: model:ir.model.fields,field_description:beep_sms.field_beep_sms_config__tpl_post
+msgid "Posted invoice SMS"
+msgstr "SMS ya ankara iliyothibitishwa"
+
+#. module: beep_sms
+#: model:ir.model.fields,help:beep_sms.field_res_partner__beep_sms_consent
+#: model:ir.model.fields,help:beep_sms.field_res_users__beep_sms_consent
+msgid "SMS go only to customers who agreed and have a mobile number."
+msgstr "SMS hutumwa tu kwa wateja waliokubali na wenye nambari ya simu."
+
+#. module: beep_sms
+#: model_terms:ir.ui.view,arch_db:beep_sms.view_beep_sms_config_form
+msgid ""
+"SMS go only to customers with \"Agrees to SMS about invoices\" ticked and a "
+"mobile number. Texts are sent as plain text."
+msgstr "SMS hutumwa tu kwa wateja waliowekewa alama \"Anakubali SMS kuhusu ankara\" na wenye nambari ya simu. Ujumbe hutumwa kama maandishi matupu."
+
+#. module: beep_sms
+#: model:ir.model.fields,help:beep_sms.field_beep_sms_config__route_odoo_sms
+msgid ""
+"SMS templates, reminders and SMS marketing of this company go through Beep "
+"SMS with your sender ID instead of Odoo's SMS service."
+msgstr "Violezo vya SMS, vikumbusho na matangazo ya SMS ya kampuni hii hupitia Beep SMS kwa kitambulisho chako cha mtumaji badala ya huduma ya SMS ya Odoo."
+
+#. module: beep_sms
+#: model:ir.model.fields,field_description:beep_sms.field_beep_sms_config__on_paid
+msgid "SMS the customer when an invoice is paid"
+msgstr "Tuma SMS kwa mteja ankara inapolipwa"
+
+#. module: beep_sms
+#: model:ir.model.fields,field_description:beep_sms.field_beep_sms_config__on_post
+msgid "SMS the customer when an invoice is posted"
+msgstr "Tuma SMS kwa mteja ankara inapothibitishwa"
+
+#. module: beep_sms
+#: model:ir.model.fields,field_description:beep_sms.field_beep_sms_config__api_key_hint
+msgid "Saved key"
+msgstr "Ufunguo uliohifadhiwa"
+
+#. module: beep_sms
+#: model:ir.model.fields,field_description:beep_sms.field_beep_sms_config__route_odoo_sms
+msgid "Send Odoo's own SMS through Beep SMS"
+msgstr "Tuma SMS za Odoo kupitia Beep SMS"
+
+#. module: beep_sms
+#: model:ir.model.fields,field_description:beep_sms.field_beep_sms_config__sender_id
+msgid "Sender ID"
+msgstr "Kitambulisho cha mtumaji"
+
+#. module: beep_sms
+#: model_terms:ir.ui.view,arch_db:beep_sms.view_beep_sms_config_form
+msgid "Test the connection"
+msgstr "Jaribu muunganisho"
+
+#. module: beep_sms
+#: model:ir.model.fields,help:beep_sms.field_beep_sms_config__sender_id
+msgid "Your approved sender ID (up to 11 letters or digits)."
+msgstr "Kitambulisho chako cha mtumaji kilichoidhinishwa (hadi herufi au tarakimu 11)."

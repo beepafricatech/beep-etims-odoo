@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Beep Africa Technologies Limited. License LGPL-3.0 or later. -->
+<odoo>
+    <menuitem id="menu_beep_etims_config" name="Beep eTIMS" parent="account.menu_finance_configuration"
+              action="action_beep_etims_config" sequence="90" groups="account.group_account_manager"/>
+    <menuitem id="menu_beep_etims_jobs" name="eTIMS documents" parent="account.menu_finance_entries"
+              action="action_beep_etims_job" sequence="90" groups="account.group_account_invoice"/>
+</odoo>
