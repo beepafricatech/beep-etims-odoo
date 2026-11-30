@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Beep Africa Technologies Limited. License LGPL-3.0 or later.
+     Settings and documents are seen only within the user's own companies. -->
+<odoo>
+    <record id="rule_beep_etims_config_company" model="ir.rule">
+        <field name="name">Beep eTIMS settings: own companies</field>
+        <field name="model_id" ref="model_beep_etims_config"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_beep_etims_job_company" model="ir.rule">
+        <field name="name">Beep eTIMS documents: own companies</field>
+        <field name="model_id" ref="model_beep_etims_job"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

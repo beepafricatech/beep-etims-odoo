@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Beep Africa Technologies Limited. License LGPL-3.0 or later. -->
+<odoo>
+    <record id="view_beep_sms_config_form" model="ir.ui.view">
+        <field name="name">beep.sms.config.form</field>
+        <field name="model">beep.sms.config</field>
+        <field name="arch" type="xml">
+            <form string="Beep SMS">
+                <header><button name="action_test" type="object" string="Test the connection" class="btn-primary"/></header>
+                <sheet>
+                    <div class="oe_title"><h1>Beep SMS</h1></div>
+                    <group>
+                        <group string="Connection">
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="api_key" password="True"/>
+                            <field name="api_key_hint"/>
+                            <field name="sender_id"/>
+                            <field name="status_text"/>
+                        </group>
+                        <group string="Invoices">
+                            <field name="on_post"/>
+                            <field name="tpl_post" invisible="not on_post"/>
+                            <field name="on_paid"/>
+                            <field name="tpl_paid" invisible="not on_paid"/>
+                            <field name="route_odoo_sms"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">SMS go only to customers with "Agrees to SMS about invoices" ticked and a mobile number. Texts are sent as plain text.</p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_beep_sms_config_tree" model="ir.ui.view">
+        <field name="name">beep.sms.config.tree</field>
+        <field name="model">beep.sms.config</field>
+        <field name="arch" type="xml">
+            <tree><field name="company_id"/><field name="sender_id"/><field name="on_post"/><field name="on_paid"/><field name="route_odoo_sms"/></tree>
+        </field>
+    </record>
+    <record id="action_beep_sms_config" model="ir.actions.act_window">
+        <field name="name">Beep SMS</field>
+        <field name="res_model">beep.sms.config</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <record id="action_beep_sms_jobs" model="ir.actions.act_window">
+        <field name="name">Invoice SMS</field>
+        <field name="res_model">beep.etims.job</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('kind', '=', 'sms')]</field>
+    </record>
+    <menuitem id="menu_beep_sms_jobs" name="Invoice SMS" parent="account.menu_finance_entries"
+              action="action_beep_sms_jobs" sequence="91" groups="account.group_account_invoice"/>
+    <menuitem id="menu_beep_sms_config" name="Beep SMS" parent="account.menu_finance_configuration"
+              action="action_beep_sms_config" sequence="91" groups="account.group_account_manager"/>
+    <record id="view_partner_form_beep_sms" model="ir.ui.view">
+        <field name="name">res.partner.form.beep.sms</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="beep_sms_consent"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

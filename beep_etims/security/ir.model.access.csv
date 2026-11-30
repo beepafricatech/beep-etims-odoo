@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_beep_etims_config_manager,beep.etims.config manager,model_beep_etims_config,account.group_account_manager,1,1,1,0
+access_beep_etims_config_system,beep.etims.config system,model_beep_etims_config,base.group_system,1,1,1,1
+access_beep_etims_job_invoice,beep.etims.job billing,model_beep_etims_job,account.group_account_invoice,1,0,0,0
+access_beep_etims_job_system,beep.etims.job system,model_beep_etims_job,base.group_system,1,0,0,0
+access_beep_etims_event_system,beep.etims.event system,model_beep_etims_event,base.group_system,1,0,0,0
+access_beep_etims_state_manager,beep.etims.state manager,model_beep_etims_state,account.group_account_manager,1,0,0,0

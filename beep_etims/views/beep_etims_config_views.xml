@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Beep Africa Technologies Limited. License LGPL-3.0 or later. -->
+<odoo>
+    <record id="view_beep_etims_config_form" model="ir.ui.view">
+        <field name="name">beep.etims.config.form</field>
+        <field name="model">beep.etims.config</field>
+        <field name="arch" type="xml">
+            <form string="Beep eTIMS">
+                <header>
+                    <button name="action_test_connection" type="object" string="Test the connection" class="btn-primary"/>
+                    <button name="action_send_now" type="object" string="Send waiting documents now"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1>Beep eTIMS</h1>
+                        <p>Every posted customer invoice is signed by KRA eTIMS through the Beep eTIMS API; credit notes become eTIMS credit notes.</p></div>
+                    <group>
+                        <group string="Connection">
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="enabled"/>
+                            <field name="api_key" password="True" placeholder="etk_test_… or etk_live_…"/>
+                            <field name="api_key_hint"/>
+                            <field name="key_mode"/>
+                            <field name="beep_account"/>
+                            <field name="webhook_endpoint"/>
+                            <field name="status_text"/>
+                        </group>
+                        <group string="eTIMS documents">
+                            <field name="reference_prefix"/>
+                            <field name="vat_registered"/>
+                            <field name="zero_rate"/>
+                            <field name="charges_tax_type"/>
+                            <field name="item_class"/>
+                            <field name="branch"/>
+                            <field name="buyer_details"/>
+                            <field name="payment_type"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">A tax's own eTIMS tax type (Accounting › Configuration › Taxes) wins over its rate. KRA item classes: on products or their categories. KRA unit codes: on units of measure.</p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_beep_etims_config_tree" model="ir.ui.view">
+        <field name="name">beep.etims.config.tree</field>
+        <field name="model">beep.etims.config</field>
+        <field name="arch" type="xml">
+            <tree string="Beep eTIMS">
+                <field name="company_id"/>
+                <field name="enabled"/>
+                <field name="key_mode"/>
+                <field name="api_key_hint"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_beep_etims_config" model="ir.actions.act_window">
+        <field name="name">Beep eTIMS</field>
+        <field name="res_model">beep.etims.config</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

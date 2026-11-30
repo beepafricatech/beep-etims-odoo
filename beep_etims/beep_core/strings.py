@@ -1,0 +1,74 @@
+# Every text the Python connectors show, in English and Kiswahili: the PHP core's table (strings_table.py, generated
+# from core/src/Strings.php) plus the ERP wording below (invoices, not orders) and the Beep SMS texts.
+#
+# Copyright (C) 2026 Beep Africa Technologies Limited. MIT licence (see LICENSE).
+
+from .strings_table import TABLE
+
+# ERPNext and Odoo sign invoices, not shop orders: the same keys, the ERP's words.
+ERP = {
+    'tagline': ('Send every submitted sales invoice to KRA eTIMS and print the KRA invoice number and QR code.',
+                'Tuma kila ankara ya mauzo iliyowasilishwa kwa KRA eTIMS na uchapishe nambari ya ankara ya KRA na msimbo wa QR.'),
+    'set.enabled': ('Send submitted sales invoices to eTIMS', 'Tuma ankara za mauzo zilizowasilishwa kwa eTIMS'),
+    'set.mode_live': ('Live mode: submitted invoices are signed by KRA.', 'Hali halisi: ankara zilizowasilishwa zinasainiwa na KRA.'),
+    'set.reference_help': ('Put before the invoice number on eTIMS, so invoices from this company never clash with your other systems on the same KRA PIN.',
+                           'Huwekwa kabla ya nambari ya ankara kwenye eTIMS, ili ankara za kampuni hii zisigongane na mifumo yako mingine kwenye PIN ile ile ya KRA.'),
+    'rc.pending_help': ('The invoice is kept and sent to KRA in order as soon as it can be; nothing more to do.',
+                        'Ankara imehifadhiwa na itatumwa kwa KRA kwa mpangilio mara itakapowezekana; hakuna zaidi la kufanya.'),
+    'rc.none': ('Not sent to eTIMS (the invoice is not submitted yet, or it was submitted before eTIMS was switched on).',
+                'Haijatumwa kwa eTIMS (ankara bado haijawasilishwa, au iliwasilishwa kabla eTIMS kuwashwa).'),
+    'rc.send_now': ('Send this invoice to eTIMS', 'Tuma ankara hii kwa eTIMS'),
+    'err.currency': ('eTIMS invoices are in Kenya shillings; this invoice is in %s.', 'Ankara za eTIMS ni kwa shilingi za Kenya; ankara hii iko kwa %s.'),
+    'err.no_lines': ('The invoice has no lines to send.', 'Ankara haina mistari ya kutuma.'),
+    'ls.outage': ('Beep eTIMS has not answered since %s. Invoices are kept and sent in order when it answers.',
+                  'Beep eTIMS haijajibu tangu %s. Ankara zimehifadhiwa na zitatumwa kwa mpangilio itakapojibu.'),
+    'ls.order': ('Invoice', 'Ankara'),
+    # ERP-only texts.
+    'erp.totals': ('The invoice lines (%s) do not add up to its total (%s): check its taxes and charges.',
+                   'Mistari ya ankara (%s) haifiki jumla yake (%s): angalia kodi na gharama zake.'),
+    'erp.no_sale': ('The invoice this credit note returns was never sent to eTIMS.', 'Ankara ambayo hati hii ya mkopo inarejesha haikuwahi kutumwa kwa eTIMS.'),
+    'erp.no_cancel': ('This invoice is signed by KRA eTIMS (or waiting for KRA): it cannot be cancelled or reset. Make a credit note (return) instead.',
+                      'Ankara hii imesainiwa na KRA eTIMS (au inasubiri KRA): haiwezi kufutwa au kurudishwa. Tengeneza hati ya mkopo (marejesho) badala yake.'),
+    'erp.not_allowed': ('Only accountants and managers can change Beep eTIMS and Beep SMS.', 'Ni wahasibu na mameneja pekee wanaoweza kubadilisha Beep eTIMS na Beep SMS.'),
+    'erp.https': ('Beep only sends webhooks to an https address; receipts will arrive by polling.', 'Beep hutuma webhook kwa anwani ya https pekee; risiti zitafika kwa kuuliza.'),
+    'erp.reason': ('Credit note reason (KRA)', 'Sababu ya hati ya mkopo (KRA)'),
+    # Beep SMS.
+    'sms.name': ('Beep SMS', 'Beep SMS'),
+    'sms.key': ('Beep SMS API key', 'Ufunguo wa API wa Beep SMS'),
+    'sms.sender': ('Sender ID', 'Kitambulisho cha mtumaji'),
+    'sms.sender_help': ('Your approved sender ID (up to 11 letters or digits).', 'Kitambulisho chako cha mtumaji kilichoidhinishwa (hadi herufi au tarakimu 11).'),
+    'sms.on_submit': ('SMS the customer when an invoice is submitted', 'Tuma SMS kwa mteja ankara inapowasilishwa'),
+    'sms.on_paid': ('SMS the customer when an invoice is paid', 'Tuma SMS kwa mteja ankara inapolipwa'),
+    'sms.consent': ('Agrees to SMS about invoices', 'Anakubali SMS kuhusu ankara'),
+    'sms.consent_help': ('SMS go only to customers who agreed and have a mobile number.', 'SMS hutumwa tu kwa wateja waliokubali na wenye nambari ya simu.'),
+    'sms.gateway': ('Send the system\'s own SMS through Beep SMS', 'Tuma SMS za mfumo kupitia Beep SMS'),
+    'sms.tpl_submit': ('%s: invoice %s for %s. Thank you.', '%s: ankara %s ya %s. Asante.'),
+    'sms.tpl_paid': ('%s: we received your payment for invoice %s (%s). Thank you.', '%s: tumepokea malipo yako ya ankara %s (%s). Asante.'),
+    'sms.tpl_kra': (' KRA invoice %s.', ' Ankara ya KRA %s.'),
+    'sms.sent': ('SMS sent', 'SMS imetumwa'),
+    'sms.failed': ('SMS not sent: %s', 'SMS haikutumwa: %s'),
+    'sms.uncertain': ('Beep SMS did not answer in time, so the SMS may or may not have gone. It is not sent again by itself (that could send it twice): check and use Send again if needed.',
+                      'Beep SMS haikujibu kwa wakati, hivyo huenda SMS imetumwa au la. Haitumwi tena yenyewe (ingeweza kutumwa mara mbili): angalia na utumie Tuma tena ikihitajika.'),
+    'sms.no_number': ('No valid mobile number.', 'Hakuna nambari halali ya simu.'),
+    'sms.test_ok': ('Connected to Beep SMS: %s credits left.', 'Imeunganishwa na Beep SMS: zimebaki salio %s.'),
+}
+
+_over = {}
+
+
+def override(texts):
+    """A platform's own wording for some texts, same shape as TABLE."""
+    global _over
+    _over = dict(texts)
+
+
+def is_swahili(lang):
+    return str(lang or '').lower().startswith('sw')
+
+
+def t(key, lang='en', args=()):
+    row = _over.get(key) or ERP.get(key) or TABLE.get(key)
+    s = row[1 if is_swahili(lang) else 0] if row else key
+    if not args:
+        return s
+    return s % tuple(str(a) for a in args)

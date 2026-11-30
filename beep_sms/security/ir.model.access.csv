@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_beep_sms_config_manager,beep.sms.config manager,model_beep_sms_config,account.group_account_manager,1,1,1,0
+access_beep_sms_config_system,beep.sms.config system,model_beep_sms_config,base.group_system,1,1,1,1

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Beep Africa Technologies Limited. License LGPL-3.0 or later. -->
+<odoo>
+    <record id="view_beep_etims_job_tree" model="ir.ui.view">
+        <field name="name">beep.etims.job.tree</field>
+        <field name="model">beep.etims.job</field>
+        <field name="arch" type="xml">
+            <tree string="eTIMS documents" create="false" edit="false" delete="false" decoration-danger="status == 'failed'" decoration-success="status == 'signed'">
+                <field name="move_id"/>
+                <field name="kind"/>
+                <field name="reference"/>
+                <field name="status"/>
+                <field name="invoice_no"/>
+                <field name="attempts"/>
+                <field name="error"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <button name="action_retry" type="object" string="Send again" icon="fa-refresh" invisible="status not in ('failed', 'pending')"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_beep_etims_job_form" model="ir.ui.view">
+        <field name="name">beep.etims.job.form</field>
+        <field name="model">beep.etims.job</field>
+        <field name="arch" type="xml">
+            <form string="eTIMS document" create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_retry" type="object" string="Send again" invisible="status not in ('failed', 'pending')"/>
+                    <field name="status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="move_id"/>
+                        <field name="kind"/>
+                        <field name="reference"/>
+                        <field name="sale_id"/>
+                        <field name="invoice_no"/>
+                        <field name="attempts"/>
+                        <field name="error"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_beep_etims_job_search" model="ir.ui.view">
+        <field name="name">beep.etims.job.search</field>
+        <field name="model">beep.etims.job</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="reference"/>
+                <field name="move_id"/>
+                <filter name="attention" string="Needs attention" domain="[('status', '=', 'failed')]"/>
+                <filter name="waiting" string="Waiting" domain="[('status', 'in', ('pending', 'sending', 'waiting'))]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_beep_etims_job" model="ir.actions.act_window">
+        <field name="name">eTIMS documents</field>
+        <field name="res_model">beep.etims.job</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('kind', 'in', ('sale', 'credit'))]</field>
+    </record>
+</odoo>

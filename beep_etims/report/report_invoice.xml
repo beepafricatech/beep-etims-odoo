@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Beep Africa Technologies Limited. License LGPL-3.0 or later.
+     The KRA eTIMS block on the invoice PDF: built (and every value escaped) by beep_core/view.py. -->
+<odoo>
+    <template id="report_invoice_document_beep_etims" inherit_id="account.report_invoice_document">
+        <xpath expr="//div[@id='payment_term']" position="before">
+            <t t-if="o.move_type in ('out_invoice', 'out_refund') and o.beep_etims_state">
+                <style>.beep-etims{margin:12px 0;font-size:11px}.beep-etims th{text-align:left;padding:1px 10px 1px 0}.beep-etims code{word-break:break-all;font-size:10px}.beep-etims-test{color:#a15c00}.beep-etims-qr img{width:110px;height:110px}</style>
+                <div id="beep_etims" class="avoid-page-break-inside" t-out="o._beep_receipt_html()"/>
+            </t>
+        </xpath>
+    </template>
+</odoo>

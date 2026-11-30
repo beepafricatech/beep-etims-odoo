@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Beep Africa Technologies Limited. License LGPL-3.0 or later. -->
+<odoo>
+    <record id="view_tax_form_beep_etims" model="ir.ui.view">
+        <field name="name">account.tax.form.beep.etims</field>
+        <field name="model">account.tax</field>
+        <field name="inherit_id" ref="account.view_tax_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='amount_type']" position="after">
+                <field name="beep_tax_type"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="product_template_form_beep_etims" model="ir.ui.view">
+        <field name="name">product.template.form.beep.etims</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='categ_id']" position="after">
+                <field name="beep_item_class"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="product_category_form_beep_etims" model="ir.ui.view">
+        <field name="name">product.category.form.beep.etims</field>
+        <field name="model">product.category</field>
+        <field name="inherit_id" ref="product.product_category_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='parent_id']" position="after">
+                <field name="beep_item_class"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="uom_form_beep_etims" model="ir.ui.view">
+        <field name="name">uom.uom.form.beep.etims</field>
+        <field name="model">uom.uom</field>
+        <field name="inherit_id" ref="uom.product_uom_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='uom_type']" position="after">
+                <field name="beep_kra_unit"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

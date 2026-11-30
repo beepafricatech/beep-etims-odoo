@@ -1,0 +1,777 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* beep_etims
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 17.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-28 22:14+0000\n"
+"PO-Revision-Date: 2026-11-28 22:14+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: beep_etims
+#: model:ir.model.fields,help:beep_etims.field_beep_etims_config__branch
+msgid "\"00\" is the head office. Empty: the Beep eTIMS account default."
+msgstr "\"00\" ni ofisi kuu. Tupu: chaguo-msingi la akaunti ya Beep eTIMS."
+
+#. module: beep_etims
+#. odoo-python
+#: code:addons/beep_etims/models/beep_etims_config.py:0
+#, python-format
+msgid "A KRA branch is two digits, e.g. 00."
+msgstr "Tawi la KRA ni tarakimu mbili, k.m. 00."
+
+#. module: beep_etims
+#: model:ir.model.fields,help:beep_etims.field_beep_etims_config__item_class
+msgid ""
+"A KRA classification code (8 digits, as in KRA's list; 10-digit codes also "
+"work) for products without one."
+msgstr "Nambari ya daraja la KRA (tarakimu 8, kama kwenye orodha ya KRA; za tarakimu 10 pia zinakubalika) kwa bidhaa zisizo na daraja."
+
+#. module: beep_etims
+#. odoo-python
+#: code:addons/beep_etims/models/beep_etims_config.py:0
+#, python-format
+msgid "A KRA item class has 8 digits (10-digit codes also work)."
+msgstr "Daraja la bidhaa la KRA lina tarakimu 8 (za tarakimu 10 pia zinakubalika)."
+
+#. module: beep_etims
+#: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_config_form
+msgid ""
+"A tax's own eTIMS tax type (Accounting › Configuration › Taxes) wins over "
+"its rate. KRA item classes: on products or their categories. KRA unit codes:"
+" on units of measure."
+msgstr "Aina ya kodi ya eTIMS ya kodi yenyewe (Uhasibu › Usanidi › Kodi) hushinda kiwango chake. Madaraja ya bidhaa ya KRA: kwenye bidhaa au makundi yao. Nambari za vipimo za KRA: kwenye vipimo."
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_tax__beep_tax_type__a
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__charges_tax_type__a
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__zero_rate__a
+msgid "A: exempt"
+msgstr "A: imesamehewa"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__api_key_sealed
+msgid "Api Key Sealed"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__attempts
+msgid "Attempts"
+msgstr "Majaribio"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_tax__beep_tax_type__b
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__charges_tax_type__b
+msgid "B: VAT 16%"
+msgstr "B: VAT 16%"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_account_bank_statement_line__beep_etims_version
+#: model:ir.model.fields,field_description:beep_etims.field_account_move__beep_etims_version
+#: model:ir.model.fields,field_description:beep_etims.field_account_payment__beep_etims_version
+msgid "Beep Etims Version"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__sale_id
+msgid "Beep document"
+msgstr "Hati ya Beep"
+
+#. module: beep_etims
+#: model:ir.actions.act_window,name:beep_etims.action_beep_etims_config
+#: model:ir.ui.menu,name:beep_etims.menu_beep_etims_config
+#: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_config_form
+#: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_config_tree
+msgid "Beep eTIMS"
+msgstr "Beep eTIMS"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__api_key
+msgid "Beep eTIMS API key"
+msgstr "Ufunguo wa API wa Beep eTIMS"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__beep_account
+msgid "Beep eTIMS account"
+msgstr "Akaunti ya Beep eTIMS"
+
+#. module: beep_etims
+#: model:ir.model,name:beep_etims.model_beep_etims_state
+msgid "Beep eTIMS connection state per company"
+msgstr "Hali ya muunganisho wa Beep eTIMS kwa kila kampuni"
+
+#. module: beep_etims
+#: model:ir.model,name:beep_etims.model_beep_etims_job
+msgid "Beep eTIMS document"
+msgstr "Hati ya Beep eTIMS"
+
+#. module: beep_etims
+#: model:ir.model,name:beep_etims.model_beep_etims_config
+msgid "Beep eTIMS settings"
+msgstr "Mipangilio ya Beep eTIMS"
+
+#. module: beep_etims
+#: model:ir.model,name:beep_etims.model_beep_etims_event
+msgid "Beep eTIMS webhook event (replay protection)"
+msgstr "Tukio la webhook la Beep eTIMS (kinga ya kurudiwa)"
+
+#. module: beep_etims
+#: model:ir.actions.server,name:beep_etims.ir_cron_beep_etims_clean_ir_actions_server
+msgid "Beep eTIMS: forget old webhook events"
+msgstr "Beep eTIMS: sahau matukio ya zamani ya webhook"
+
+#. module: beep_etims
+#: model:ir.actions.server,name:beep_etims.ir_cron_beep_etims_send_ir_actions_server
+msgid "Beep eTIMS: send queued documents"
+msgstr "Beep eTIMS: tuma hati zinazosubiri"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__buyer_details
+msgid "Buyer details on KRA receipts"
+msgstr "Taarifa za mnunuzi kwenye risiti za KRA"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_tax__beep_tax_type__c
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__charges_tax_type__c
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__zero_rate__c
+msgid "C: zero-rated"
+msgstr "C: kiwango sifuri"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__payment_type__card
+msgid "Card"
+msgstr "Kadi"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__payment_type__cash
+msgid "Cash"
+msgstr "Pesa taslimu"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__payment_type__cash_credit
+msgid "Cash and credit"
+msgstr "Pesa taslimu na mkopo"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__payment_type__bank_check
+msgid "Cheque"
+msgstr "Hundi"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__company_id
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__company_id
+msgid "Company"
+msgstr "Kampuni"
+
+#. module: beep_etims
+#: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_config_form
+msgid "Connection"
+msgstr "Muunganisho"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__created_at
+msgid "Created At"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__create_uid
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_event__create_uid
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__create_uid
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_state__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__create_date
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_event__create_date
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__create_date
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_state__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__payment_type__credit
+msgid "Credit (invoice on account)"
+msgstr "Mkopo (ankara ya kulipwa baadaye)"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_job__kind__credit
+msgid "Credit note"
+msgstr "Hati ya mkopo"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_account_bank_statement_line__beep_credit_reason
+#: model:ir.model.fields,field_description:beep_etims.field_account_move__beep_credit_reason
+#: model:ir.model.fields,field_description:beep_etims.field_account_payment__beep_credit_reason
+msgid "Credit note reason (KRA)"
+msgstr "Sababu ya hati ya mkopo (KRA)"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_tax__beep_tax_type__d
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__charges_tax_type__d
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__zero_rate__d
+msgid "D: non-VAT"
+msgstr "D: isiyo ya VAT"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_move__beep_credit_reason__damaged
+msgid "Damaged"
+msgstr "Imeharibika"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__item_class
+msgid "Default KRA item class"
+msgstr "Daraja la bidhaa la KRA la kawaida"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__display_name
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_event__display_name
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__display_name
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_state__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_tax__beep_tax_type__e
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__charges_tax_type__e
+msgid "E: VAT 8%"
+msgstr "E: VAT 8%"
+
+#. module: beep_etims
+#: model:ir.model.fields,help:beep_etims.field_account_tax__beep_tax_type
+msgid "Empty: chosen by the rate (16% B, 8% E, 0% as set in Beep eTIMS)."
+msgstr "Tupu: huchaguliwa kwa kiwango (16% B, 8% E, 0% kama ilivyowekwa kwenye Beep eTIMS)."
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__error_code
+msgid "Error Code"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_event__event_id
+msgid "Event"
+msgstr "Tukio"
+
+#. module: beep_etims
+#: model:ir.model.constraint,message:beep_etims.constraint_beep_etims_event_event_uniq
+msgid "Event already received."
+msgstr "Tukio limeshapokelewa."
+
+#. module: beep_etims
+#: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_config_form
+msgid ""
+"Every posted customer invoice is signed by KRA eTIMS through the Beep eTIMS "
+"API; credit notes become eTIMS credit notes."
+msgstr "Kila ankara ya mteja iliyothibitishwa husainiwa na KRA eTIMS kupitia Beep eTIMS API; hati za mkopo huwa hati za mkopo za eTIMS."
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_state__failures
+msgid "Failures"
+msgstr "Kushindwa"
+
+#. module: beep_etims
+#: model:ir.model.fields,help:beep_etims.field_beep_etims_config__api_key
+msgid ""
+"From your Beep eTIMS console. Test keys start with etk_test_ and sign TEST "
+"receipts only; live keys start with etk_live_. Leave empty to keep the saved"
+" key."
+msgstr "Kutoka kwenye dashibodi yako ya Beep eTIMS. Funguo za majaribio huanza na etk_test_ na hutoa risiti za MAJARIBIO pekee; funguo halisi huanza na etk_live_. Acha tupu ili kuhifadhi ufunguo uliopo."
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__id
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_event__id
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__id
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_state__id
+msgid "ID"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__idem_key
+msgid "Idem Key"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__move_id
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_job__kind__sale
+msgid "Invoice"
+msgstr "Ankara"
+
+#. module: beep_etims
+#: model:ir.model,name:beep_etims.model_account_move
+msgid "Journal Entry"
+msgstr "Ingizo la jarida"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__buyer_details__pin_name
+msgid "KRA PIN and business name"
+msgstr "PIN ya KRA na jina la biashara"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__buyer_details__pin
+msgid "KRA PIN only"
+msgstr "PIN ya KRA pekee"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__buyer_details__pin_name_phone
+msgid "KRA PIN, name and phone"
+msgstr "PIN ya KRA, jina na simu"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__branch
+msgid "KRA branch"
+msgstr "Tawi la KRA"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_account_bank_statement_line__beep_etims_html
+#: model:ir.model.fields,field_description:beep_etims.field_account_move__beep_etims_html
+#: model:ir.model.fields,field_description:beep_etims.field_account_payment__beep_etims_html
+#: model_terms:ir.ui.view,arch_db:beep_etims.view_move_form_beep_etims
+msgid "KRA eTIMS"
+msgstr "KRA eTIMS"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_account_bank_statement_line__beep_kra_invoice_no
+#: model:ir.model.fields,field_description:beep_etims.field_account_move__beep_kra_invoice_no
+#: model:ir.model.fields,field_description:beep_etims.field_account_payment__beep_kra_invoice_no
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__invoice_no
+msgid "KRA invoice number"
+msgstr "Nambari ya ankara ya KRA"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_product_category__beep_item_class
+#: model:ir.model.fields,field_description:beep_etims.field_product_product__beep_item_class
+#: model:ir.model.fields,field_description:beep_etims.field_product_template__beep_item_class
+msgid "KRA item class"
+msgstr "Daraja la bidhaa la KRA"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_uom_uom__beep_kra_unit
+msgid "KRA unit code"
+msgstr "Nambari ya kipimo ya KRA"
+
+#. module: beep_etims
+#: model:ir.model.fields,help:beep_etims.field_product_product__beep_item_class
+#: model:ir.model.fields,help:beep_etims.field_product_template__beep_item_class
+msgid ""
+"KRA's classification code (8 digits). Empty: the category's, else the "
+"default in Beep eTIMS."
+msgstr "Nambari ya daraja ya KRA (tarakimu 8). Tupu: ya kundi, au ya kawaida kwenye Beep eTIMS."
+
+#. module: beep_etims
+#: model:ir.model.fields,help:beep_etims.field_beep_etims_config__payment_type
+msgid ""
+"KRA's payment type for invoices. A bank transfer is \"Other\", never "
+"\"Cheque\"."
+msgstr "Aina ya malipo ya KRA kwa ankara. Uhamisho wa benki ni \"Nyingine\", kamwe si \"Hundi\"."
+
+#. module: beep_etims
+#: model:ir.model.fields,help:beep_etims.field_uom_uom__beep_kra_unit
+msgid "KRA's quantity unit code (code list 10), e.g. U, KG, LTR. Empty: U."
+msgstr "Nambari ya kipimo ya KRA (orodha 10), k.m. U, KG, LTR. Tupu: U."
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__key_mode
+msgid "Key Mode"
+msgstr "Hali ya ufunguo"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__kind
+msgid "Kind"
+msgstr "Aina"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_state__last_ok_at
+msgid "Last Ok At"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__write_uid
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_event__write_uid
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__write_uid
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_state__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__write_date
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_event__write_date
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__write_date
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_state__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__status_text
+msgid "Last check"
+msgstr "Ukaguzi wa mwisho"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__lease_until
+msgid "Lease Until"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__zero_rate
+msgid "Lines with 0% tax are"
+msgstr "Mistari yenye kodi ya 0% ni"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__key_mode__live
+msgid "Live"
+msgstr "Halisi"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_move__beep_credit_reason__missing_data
+msgid "Missing data"
+msgstr "Taarifa zinakosekana"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_move__beep_credit_reason__missing_quantity
+msgid "Missing quantity"
+msgstr "Idadi inakosekana"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__payment_type__mobile_money
+msgid "Mobile money (M-PESA)"
+msgstr "Pesa za simu (M-PESA)"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_move__beep_etims_state__failed
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_job__status__failed
+#: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_job_search
+msgid "Needs attention"
+msgstr "Inahitaji kushughulikiwa"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__next_at
+msgid "Next At"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.constraint,message:beep_etims.constraint_beep_etims_config_company_uniq
+msgid "One Beep eTIMS configuration per company."
+msgstr "Mpangilio mmoja wa Beep eTIMS kwa kila kampuni."
+
+#. module: beep_etims
+#: model:ir.model.constraint,message:beep_etims.constraint_beep_etims_state_shop_uniq
+msgid "One state per company."
+msgstr "Hali moja kwa kila kampuni."
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__order_id
+msgid "Order"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_move__beep_credit_reason__other
+msgid "Other"
+msgstr "Nyingine"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__payment_type__other
+msgid "Other (e.g. bank transfer)"
+msgstr "Nyingine (k.m. uhamisho wa benki)"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_state__paused_until
+msgid "Paused Until"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__payload
+msgid "Payload"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__payment_type
+msgid "Payment type of invoices"
+msgstr "Aina ya malipo ya ankara"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__error
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_state__problem
+msgid "Problem"
+msgstr "Tatizo"
+
+#. module: beep_etims
+#: model:ir.model,name:beep_etims.model_product_template
+msgid "Product"
+msgstr "Bidhaa"
+
+#. module: beep_etims
+#: model:ir.model,name:beep_etims.model_product_category
+msgid "Product Category"
+msgstr "Kundi la bidhaa"
+
+#. module: beep_etims
+#: model:ir.model,name:beep_etims.model_uom_uom
+msgid "Product Unit of Measure"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__pushed
+msgid "Pushed"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,help:beep_etims.field_beep_etims_config__reference_prefix
+msgid ""
+"Put before the invoice number on eTIMS, so invoices from this company never "
+"clash with your other systems on the same KRA PIN."
+msgstr "Huwekwa kabla ya nambari ya ankara kwenye eTIMS, ili ankara za kampuni hii zisigongane na mifumo yako mingine kwenye PIN ile ile ya KRA."
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_move__beep_credit_reason__raw_material_shortage
+msgid "Raw material shortage"
+msgstr "Upungufu wa malighafi"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__receipt
+msgid "Receipt"
+msgstr "Risiti"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_event__received_at
+msgid "Received At"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__reference
+msgid "Reference"
+msgstr "Marejeleo"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__reference_prefix
+msgid "Reference prefix"
+msgstr "Kiambishi cha marejeleo"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_move__beep_credit_reason__refund
+msgid "Refund"
+msgstr "Marejesho ya pesa"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__charges_tax_type
+msgid "Rounding and other charges are"
+msgstr "Ukadiriaji na gharama nyingine ni"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_job__kind__sms
+msgid "SMS"
+msgstr "SMS"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__api_key_hint
+msgid "Saved key"
+msgstr "Ufunguo uliohifadhiwa"
+
+#. module: beep_etims
+#: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_job_form
+#: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_job_tree
+msgid "Send again"
+msgstr "Tuma tena"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__enabled
+msgid "Send posted customer invoices to eTIMS"
+msgstr "Tuma ankara za wateja zilizothibitishwa kwa eTIMS"
+
+#. module: beep_etims
+#: model_terms:ir.ui.view,arch_db:beep_etims.view_move_form_beep_etims
+msgid "Send to eTIMS again"
+msgstr "Tuma kwa eTIMS tena"
+
+#. module: beep_etims
+#: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_config_form
+msgid "Send waiting documents now"
+msgstr "Tuma hati zinazosubiri sasa"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_job__status__sending
+msgid "Sending"
+msgstr "Inatumwa"
+
+#. module: beep_etims
+#: model:ir.model.fields,help:beep_etims.field_beep_etims_config__buyer_details
+msgid ""
+"Sent only when the customer has a KRA PIN (Tax ID). These details are "
+"printed on the KRA receipt and kept by KRA."
+msgstr "Hutumwa tu mteja akiwa na PIN ya KRA (Tax ID). Taarifa hizi huchapishwa kwenye risiti ya KRA na huhifadhiwa na KRA."
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__shop
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_state__shop
+msgid "Shop"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_job__status__signed
+msgid "Signed"
+msgstr "Imesainiwa"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_move__beep_etims_state__signed
+msgid "Signed by KRA"
+msgstr "Imesainiwa na KRA"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__source_id
+msgid "Source"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__status
+msgid "Status"
+msgstr "Hali"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_account_bank_statement_line__beep_etims_test
+#: model:ir.model.fields,field_description:beep_etims.field_account_move__beep_etims_test
+#: model:ir.model.fields,field_description:beep_etims.field_account_payment__beep_etims_test
+msgid "TEST receipt"
+msgstr "Risiti ya MAJARIBIO"
+
+#. module: beep_etims
+#: model:ir.model,name:beep_etims.model_account_tax
+msgid "Tax"
+msgstr "Kodi"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__key_mode__test
+msgid "Test"
+msgstr "Majaribio"
+
+#. module: beep_etims
+#: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_config_form
+msgid "Test the connection"
+msgstr "Jaribu muunganisho"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__vat_registered
+msgid "The business is registered for VAT"
+msgstr "Biashara imesajiliwa kwa VAT"
+
+#. module: beep_etims
+#: model:ir.model.constraint,message:beep_etims.constraint_beep_etims_job_idem_key_uniq
+msgid "This document is already queued."
+msgstr "Hati hii tayari iko kwenye foleni."
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__updated_at
+msgid "Updated At"
+msgstr ""
+
+#. module: beep_etims
+#: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_job_search
+msgid "Waiting"
+msgstr "Inasubiri"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_move__beep_etims_state__waiting
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_job__status__waiting
+msgid "Waiting for KRA"
+msgstr "Inasubiri KRA"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_job__status__pending
+msgid "Waiting to send"
+msgstr "Inasubiri kutumwa"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_move__beep_credit_reason__wasted
+msgid "Wasted"
+msgstr "Imepotea"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__webhook_endpoint
+msgid "Webhook"
+msgstr "Webhook"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__webhook_secret_sealed
+msgid "Webhook Secret Sealed"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__webhook_token
+msgid "Webhook Token"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_move__beep_credit_reason__wrong_amount
+msgid "Wrong amount"
+msgstr "Kiasi si sahihi"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_move__beep_credit_reason__wrong_customer_pin
+msgid "Wrong customer PIN"
+msgstr "PIN ya mteja si sahihi"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_move__beep_credit_reason__wrong_customer_name
+msgid "Wrong customer name"
+msgstr "Jina la mteja si sahihi"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_move__beep_credit_reason__wrong_items
+msgid "Wrong items"
+msgstr "Bidhaa si sahihi"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_move__beep_credit_reason__wrong_quantity
+msgid "Wrong quantity"
+msgstr "Idadi si sahihi"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_move__beep_credit_reason__wrong_tax_type
+msgid "Wrong tax type"
+msgstr "Aina ya kodi si sahihi"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_account_bank_statement_line__beep_etims_state
+#: model:ir.model.fields,field_description:beep_etims.field_account_move__beep_etims_state
+#: model:ir.model.fields,field_description:beep_etims.field_account_payment__beep_etims_state
+msgid "eTIMS"
+msgstr "eTIMS"
+
+#. module: beep_etims
+#: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_job_form
+msgid "eTIMS document"
+msgstr "Hati ya eTIMS"
+
+#. module: beep_etims
+#: model:ir.actions.act_window,name:beep_etims.action_beep_etims_job
+#: model:ir.ui.menu,name:beep_etims.menu_beep_etims_jobs
+#: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_config_form
+#: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_job_tree
+msgid "eTIMS documents"
+msgstr "Hati za eTIMS"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_account_bank_statement_line__beep_etims_error
+#: model:ir.model.fields,field_description:beep_etims.field_account_move__beep_etims_error
+#: model:ir.model.fields,field_description:beep_etims.field_account_payment__beep_etims_error
+msgid "eTIMS problem"
+msgstr "Tatizo la eTIMS"
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__account_move__beep_etims_state__pending
+msgid "eTIMS signature pending"
+msgstr "Sahihi ya eTIMS inasubiriwa"
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_account_tax__beep_tax_type
+msgid "eTIMS tax type"
+msgstr "Aina ya kodi ya eTIMS"
+
+#. module: beep_etims
+#: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_config_form
+msgid "etk_test_… or etk_live_…"
+msgstr "etk_test_… au etk_live_…"
