@@ -6,9 +6,10 @@
 import json
 import time
 
-from . import credit_builder, keys, sale_builder
+from . import credit_builder, keys, sale_builder, upgrade
 from .client import dumps
 from .errors import BuildError
+from .store import NEW_KEY
 
 
 def sale(store, platform, shop, store_key, order, settings, now=None, version=1):
@@ -32,6 +33,18 @@ def credit(store, platform, shop, store_key, order_id, refund_id, refund, now=No
     key = keys.credit(platform, store_key, refund_id)
     if store.by_key(key) is not None:
         return 'exists'
+    # What was sent for this order: money given back without items takes its share of what is left of the sale.
+    refund = dict(refund, credits=[])
+    for j in store.for_order(shop, order_id):
+        try:
+            p = json.loads(j['payload'] or '')
+        except ValueError:
+            continue
+        if j['kind'] == 'sale' and isinstance(p, dict) and 'lines' in p:
+            refund['sale'] = p
+        elif (j['kind'] == 'credit' and (j['status'] != 'failed' or j['error_code'] in ('old_accepted', 'old_uncertain'))  # those may be signed
+              and isinstance(p, dict) and 'reference' in p):
+            refund['credits'].append(p)
     try:
         body = credit_builder.build(refund, platform, order_id)
         if sale_key:
@@ -74,11 +87,21 @@ def slim(order, settings=None):
     return o
 
 
-def retry(store, shop, jid, settings, platform, now=None):
+def retry(store, shop, jid, settings, platform, now=None, make=None):
+    """A person asks to send a document again. make(job) -> the document built again from the invoice as it is now, or
+    None when it may not be sent (the invoice is a draft again or gone); used only when the last one left nothing at Beep Tax (a refusal corrected in the ERP, a tax now mapped)."""
     now = int(now if now is not None else time.time())
+    upgrade.run(store, shop, now)
     job = store.get(shop, jid)
-    if not job:
+    if not job or job['status'] not in ('failed', 'pending'):
         return False
+    if make and job['kind'] in ('sale', 'credit') and job['error_code'] in ('build',) + NEW_KEY:
+        try:
+            body = make(job)
+        except BuildError as e:
+            store.update(int(job['id']), {'status': 'failed', 'error_code': 'build', 'error': str(e)}, now)
+            return False
+        return bool(body) and store.retry(shop, jid, now, body)
     if job['error_code'] == 'build':
         return rebuild(store, job, settings, platform, now)
     return store.retry(shop, jid, now)

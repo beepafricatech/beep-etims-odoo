@@ -1,4 +1,5 @@
-# The receipt fields an ERP shows, from a signed sale or credit note (API section 5.2). Port of core/src/Receipt.php.
+# The receipt fields an ERP shows, from a signed invoice or credit note (its "fiscal" part). The keys are the
+# ones earlier versions stored, so receipts signed before an upgrade still show. Port of core/src/Receipt.php.
 # Copyright (C) 2026 Beep Africa Technologies Limited. MIT licence (see LICENSE).
 
 import re
@@ -13,23 +14,19 @@ def _s(a, k, mx):
 
 
 def from_document(doc):
-    r = doc.get('receipt') if isinstance(doc.get('receipt'), dict) else {}
-    qr = r.get('qr_url') if isinstance(r.get('qr_url'), str) else ''
-    inv = doc.get('kra_invoice_no')
-    inv_s = str(inv) if (isinstance(inv, int) and not isinstance(inv, bool)) or (isinstance(inv, str) and inv.isdigit()) else ''
+    f = doc.get('fiscal') if isinstance(doc.get('fiscal'), dict) else {}
     totals = doc.get('totals') if isinstance(doc.get('totals'), dict) else {}
-    out = {
-        'id': _s(doc, 'id', 64), 'object': _s(doc, 'object', 20), 'status': _s(doc, 'status', 20),
-        'mode': _s(doc, 'mode', 8), 'reference': _s(doc, 'reference', 50), 'branch': _s(doc, 'branch', 4),
-        'invoice_no': inv_s, 'receipt_no': _s(r, 'receipt_no', 20), 'total_receipt_no': _s(r, 'total_receipt_no', 20),
-        'internal_data': _s(r, 'internal_data', 200), 'signature': _s(r, 'signature', 200),
-        'signed_at': _s(r, 'signed_at', 40), 'sdc_id': _s(r, 'sdc_id', 40), 'mrc_no': _s(r, 'mrc_no', 40),
-        'qr_url': safe_url(qr), 'test': bool(r.get('test')) or doc.get('mode') == 'test',
+    rn = _s(f, 'receipt_no', 41).split('/', 1)
+    return {
+        'id': _s(doc, 'id', 64), 'type': _s(doc, 'type', 20), 'status': _s(doc, 'status', 20),
+        'mode': _s(doc, 'mode', 8), 'reference': _s(doc, 'reference', 50), 'branch': _s(doc, 'branch', 20),
+        'invoice_no': _s(f, 'number', 64), 'receipt_no': rn[0][:20], 'total_receipt_no': rn[1][:20] if len(rn) > 1 else '',
+        'internal_data': _s(f, 'internal_data', 200), 'signature': _s(f, 'signature', 200),
+        'signed_at': _s(f, 'signed_at', 40) or _s(doc, 'signed_at', 40), 'sdc_id': _s(f, 'device_id', 40), 'mrc_no': _s(f, 'mrc_no', 40),
+        'qr_url': safe_url(f.get('qr_url')), 'receipt_url': safe_url(doc.get('receipt_url')),
+        'test': bool(f.get('test')) or doc.get('mode') == 'test',
         'total': totals.get('total')[:20] if isinstance(totals.get('total'), str) else '',
     }
-    if out['signed_at'] == '':
-        out['signed_at'] = _s(doc, 'signed_at', 40)
-    return out
 
 
 def safe_url(u):

@@ -1,5 +1,5 @@
 # Beep SMS on a real Odoo database against the fake Beep SMS API (tests/erp/fake_sms.py; BEEP_SMS_FAKE_URL) and the
-# fake Beep eTIMS API (BEEP_ETIMS_FAKE_URL). Run by tests/erp/run-odoo.sh.
+# fake Beep Tax API (BEEP_ETIMS_FAKE_URL). Run by tests/erp/run-odoo.sh.
 #
 # Copyright (C) 2026 Beep Africa Technologies Limited. License LGPL-3.0 or later.
 

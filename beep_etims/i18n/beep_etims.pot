@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 22:14+0000\n"
-"PO-Revision-Date: 2026-11-28 22:14+0000\n"
+"POT-Creation-Date: 2026-12-24 11:31+0000\n"
+"PO-Revision-Date: 2026-12-24 11:31+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -17,7 +17,7 @@ msgstr ""
 
 #. module: beep_etims
 #: model:ir.model.fields,help:beep_etims.field_beep_etims_config__branch
-msgid "\"00\" is the head office. Empty: the Beep eTIMS account default."
+msgid "\"00\" is the head office. Empty: 00."
 msgstr ""
 
 #. module: beep_etims
@@ -73,6 +73,16 @@ msgid "B: VAT 16%"
 msgstr ""
 
 #. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__zero_rate__b
+msgid "B: VAT 16%, inside the price"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__payment_type__bank_transfer
+msgid "Bank transfer"
+msgstr ""
+
+#. module: beep_etims
 #: model:ir.model.fields,field_description:beep_etims.field_account_bank_statement_line__beep_etims_version
 #: model:ir.model.fields,field_description:beep_etims.field_account_move__beep_etims_version
 #: model:ir.model.fields,field_description:beep_etims.field_account_payment__beep_etims_version
@@ -80,56 +90,56 @@ msgid "Beep Etims Version"
 msgstr ""
 
 #. module: beep_etims
-#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__sale_id
-msgid "Beep document"
-msgstr ""
-
-#. module: beep_etims
 #: model:ir.actions.act_window,name:beep_etims.action_beep_etims_config
 #: model:ir.ui.menu,name:beep_etims.menu_beep_etims_config
 #: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_config_form
 #: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_config_tree
-msgid "Beep eTIMS"
+msgid "Beep Tax"
 msgstr ""
 
 #. module: beep_etims
 #: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__api_key
-msgid "Beep eTIMS API key"
+msgid "Beep Tax API key"
 msgstr ""
 
 #. module: beep_etims
 #: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__beep_account
-msgid "Beep eTIMS account"
+msgid "Beep Tax account"
 msgstr ""
 
 #. module: beep_etims
 #: model:ir.model,name:beep_etims.model_beep_etims_state
-msgid "Beep eTIMS connection state per company"
+msgid "Beep Tax connection state per company"
 msgstr ""
 
 #. module: beep_etims
 #: model:ir.model,name:beep_etims.model_beep_etims_job
-msgid "Beep eTIMS document"
+msgid "Beep Tax document"
 msgstr ""
 
 #. module: beep_etims
 #: model:ir.model,name:beep_etims.model_beep_etims_config
-msgid "Beep eTIMS settings"
+msgid "Beep Tax settings"
 msgstr ""
 
 #. module: beep_etims
 #: model:ir.model,name:beep_etims.model_beep_etims_event
-msgid "Beep eTIMS webhook event (replay protection)"
+msgid "Beep Tax webhook event (replay protection)"
 msgstr ""
 
 #. module: beep_etims
 #: model:ir.actions.server,name:beep_etims.ir_cron_beep_etims_clean_ir_actions_server
-msgid "Beep eTIMS: forget old webhook events"
+msgid "Beep Tax: forget old webhook events"
 msgstr ""
 
 #. module: beep_etims
 #: model:ir.actions.server,name:beep_etims.ir_cron_beep_etims_send_ir_actions_server
-msgid "Beep eTIMS: send queued documents"
+msgid "Beep Tax: send queued documents"
+msgstr ""
+
+#. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__sale_id
+msgid "Beep document"
 msgstr ""
 
 #. module: beep_etims
@@ -155,12 +165,7 @@ msgid "Cash"
 msgstr ""
 
 #. module: beep_etims
-#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__payment_type__cash_credit
-msgid "Cash and credit"
-msgstr ""
-
-#. module: beep_etims
-#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__payment_type__bank_check
+#: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__payment_type__cheque
 msgid "Cheque"
 msgstr ""
 
@@ -246,7 +251,7 @@ msgstr ""
 
 #. module: beep_etims
 #: model:ir.model.fields,help:beep_etims.field_account_tax__beep_tax_type
-msgid "Empty: chosen by the rate (16% B, 8% E, 0% as set in Beep eTIMS)."
+msgid "Empty: chosen by the rate (16% B, 8% E, 0% as set in Beep Tax)."
 msgstr ""
 
 #. module: beep_etims
@@ -267,8 +272,8 @@ msgstr ""
 #. module: beep_etims
 #: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_config_form
 msgid ""
-"Every posted customer invoice is signed by KRA eTIMS through the Beep eTIMS "
-"API; credit notes become eTIMS credit notes."
+"Every posted customer invoice is signed by KRA eTIMS through Beep Tax; "
+"credit notes become eTIMS credit notes."
 msgstr ""
 
 #. module: beep_etims
@@ -279,9 +284,9 @@ msgstr ""
 #. module: beep_etims
 #: model:ir.model.fields,help:beep_etims.field_beep_etims_config__api_key
 msgid ""
-"From your Beep eTIMS console. Test keys start with etk_test_ and sign TEST "
-"receipts only; live keys start with etk_live_. Leave empty to keep the saved"
-" key."
+"From Beep Tax: Developers, API keys, For: Only your business. Test keys "
+"start with bt_test_ and sign TEST receipts only; live keys start with "
+"bt_live_. Leave empty to keep the saved key."
 msgstr ""
 
 #. module: beep_etims
@@ -361,14 +366,12 @@ msgstr ""
 #: model:ir.model.fields,help:beep_etims.field_product_template__beep_item_class
 msgid ""
 "KRA's classification code (8 digits). Empty: the category's, else the "
-"default in Beep eTIMS."
+"default in Beep Tax."
 msgstr ""
 
 #. module: beep_etims
 #: model:ir.model.fields,help:beep_etims.field_beep_etims_config__payment_type
-msgid ""
-"KRA's payment type for invoices. A bank transfer is \"Other\", never "
-"\"Cheque\"."
+msgid "KRA's payment type for invoices."
 msgstr ""
 
 #. module: beep_etims
@@ -455,8 +458,13 @@ msgid "Next At"
 msgstr ""
 
 #. module: beep_etims
+#: model:ir.model.fields,help:beep_etims.field_beep_etims_config__zero_rate
+msgid "Not chosen: invoices with such lines wait until it is."
+msgstr ""
+
+#. module: beep_etims
 #: model:ir.model.constraint,message:beep_etims.constraint_beep_etims_config_company_uniq
-msgid "One Beep eTIMS configuration per company."
+msgid "One Beep Tax configuration per company."
 msgstr ""
 
 #. module: beep_etims
@@ -471,12 +479,8 @@ msgstr ""
 
 #. module: beep_etims
 #: model:ir.model.fields.selection,name:beep_etims.selection__account_move__beep_credit_reason__other
-msgid "Other"
-msgstr ""
-
-#. module: beep_etims
 #: model:ir.model.fields.selection,name:beep_etims.selection__beep_etims_config__payment_type__other
-msgid "Other (e.g. bank transfer)"
+msgid "Other"
 msgstr ""
 
 #. module: beep_etims
@@ -495,6 +499,7 @@ msgid "Payment type of invoices"
 msgstr ""
 
 #. module: beep_etims
+#: model:ir.model.fields,field_description:beep_etims.field_beep_etims_config__problem_text
 #: model:ir.model.fields,field_description:beep_etims.field_beep_etims_job__error
 #: model:ir.model.fields,field_description:beep_etims.field_beep_etims_state__problem
 msgid "Problem"
@@ -735,6 +740,11 @@ msgid "Wrong tax type"
 msgstr ""
 
 #. module: beep_etims
+#: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_config_form
+msgid "bt_test_… or bt_live_…"
+msgstr ""
+
+#. module: beep_etims
 #: model:ir.model.fields,field_description:beep_etims.field_account_bank_statement_line__beep_etims_state
 #: model:ir.model.fields,field_description:beep_etims.field_account_move__beep_etims_state
 #: model:ir.model.fields,field_description:beep_etims.field_account_payment__beep_etims_state
@@ -769,9 +779,4 @@ msgstr ""
 #. module: beep_etims
 #: model:ir.model.fields,field_description:beep_etims.field_account_tax__beep_tax_type
 msgid "eTIMS tax type"
-msgstr ""
-
-#. module: beep_etims
-#: model_terms:ir.ui.view,arch_db:beep_etims.view_beep_etims_config_form
-msgid "etk_test_… or etk_live_…"
 msgstr ""

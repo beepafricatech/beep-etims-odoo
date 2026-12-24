@@ -14,10 +14,11 @@ from odoo import Command
 from odoo.tests import tagged
 from odoo.tools import config
 
-from .test_beep_etims import BeepCase, api, control
+from .test_beep_etims import BeepCase, control
 
 PROXY = os.environ.get('BEEP_ETIMS_STRESS_URL', '')
-N, NC = int(os.environ.get('BEEP_STRESS_N', '1000')), 100
+N = int(os.environ.get('BEEP_STRESS_N', '1000'))
+NC = min(100, N // 5)
 
 
 @tagged('post_install', '-at_install', 'beep_etims')
@@ -57,9 +58,9 @@ class TestBeepEtimsStress(BeepCase):
             while rounds < 2000 and time.time() - t1 < 1800:
                 rounds += 1
                 if rounds == 3:
-                    api('/v1/test/kra', {'state': 'down'})
+                    control('kra', {'state': 'down'})
                 if rounds == 8:
-                    api('/v1/test/kra', {'state': 'up'})
+                    control('kra', {'state': 'up'})
                 self.env['beep.etims.job'].sudo()._cron_send(seconds=60, limit=2000)
                 self.env.cr.execute("SELECT count(*) FROM beep_etims_job WHERE status <> 'signed'")
                 left = self.env.cr.fetchone()[0]
@@ -78,7 +79,7 @@ class TestBeepEtimsStress(BeepCase):
                   'counts': counts, 'fake': st, 'faults': faults}
         print('BEEP-STRESS ' + json.dumps(report))
         self.assertEqual(counts, {'signed': N + NC}, report)
-        self.assertEqual((st['sales'], st['credits'], st['distinct_refs'], st['max_invoice']), (N, NC, N + NC, N + NC), report)
+        self.assertEqual((st['invoices'], st['credits'], st['distinct_refs'], st['max_number']), (N, NC, N + NC, N + NC), report)
         self.assertEqual(len(set(nos)), N + NC)
         self.assertGreater(faults['lost'], 0)
         moves.invalidate_recordset()

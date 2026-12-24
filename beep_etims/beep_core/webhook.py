@@ -1,4 +1,4 @@
-# Checks a delivery from Beep eTIMS (API section 11): Beep-Signature "t=<unix>,v1=<hex>[,v1=<hex>]",
+# Checks a delivery from Beep Tax (CONTRACT.md): X-Signature "t=<unix>,v1=<hex>[,v1=<hex>]",
 # v1 = hex HMAC-SHA256(secret, "<t>.<raw body>"), constant-time compare, +-300 s; the caller then claims the event id
 # once (JobStore.claim_event). Port of core/src/Webhook.php.
 #
@@ -9,6 +9,8 @@ import hmac
 import json
 import re
 
+HEADER = 'X-Signature'
+EVENTS = ('document.signed', 'document.rejected')
 WINDOW = 300
 _HEX = re.compile(r'^[0-9a-fA-F]{64}$')
 _ID = re.compile(r'^[A-Za-z0-9_\-]{4,100}$')
@@ -54,8 +56,8 @@ def event(body):
         e = json.loads(body)
     except (ValueError, TypeError):
         return None
-    if not isinstance(e, dict) or ('object' in e and e['object'] != 'event'):
+    if not isinstance(e, dict) or not isinstance(e.get('data'), dict):
         return None
-    if not isinstance(e.get('id'), str) or not _ID.match(e['id']) or not isinstance(e.get('type'), str) or not e['type']:
+    if not isinstance(e.get('id'), str) or not _ID.match(e['id']) or not isinstance(e.get('event'), str) or not e['event']:
         return None
     return e

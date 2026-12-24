@@ -1,4 +1,4 @@
-# Beep SMS for Odoo: settings per company (key encrypted, write-only, like Beep eTIMS'), customers' consent, the
+# Beep SMS for Odoo: settings per company (key encrypted, write-only, like Beep Tax's), customers' consent, the
 # invoice SMS (posted / paid; queued in beep.etims.job as kind "sms" under one key per invoice and event, so the same
 # SMS never goes twice) and the gateway: with "Send Odoo's own SMS through Beep SMS" on, sms.sms records of that company
 # are sent by BeepSmsApi instead of Odoo's own SMS service (sms.sms._split_by_api / res.company._get_sms_api_class).

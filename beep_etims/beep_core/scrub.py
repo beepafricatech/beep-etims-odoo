@@ -14,7 +14,7 @@ MAIL_KEYS = re.compile(r'(e-?mail)', re.I)
 
 _PHONE = re.compile(r'(?<![\d])(?:\+?254|0)[17]\d{8}(?![\d])')
 _BEARER = re.compile(r'\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}', re.I)
-_KEY = re.compile(r'\b(b?et[kp]_(test|live)_|whsec_|shpat_|shpss_|shpca_|bec1:)[A-Za-z0-9_\-+/=]{4,}')
+_KEY = re.compile(r'\b(bt_(test|live)_|b?et[kp]_(test|live)_|whsec_|shpat_|shpss_|shpca_|bec1:)[A-Za-z0-9_\-+/=]{4,}')
 _MAIL = re.compile(r'[A-Za-z0-9._%+\-]+@([A-Za-z0-9.\-]+\.[A-Za-z]{2,})')
 # Beep SMS keys have no prefix: a long run of letters and digits after "apiKey" is hidden too.
 _APIKEY = re.compile(r'(api[_-]?key["\'=:\s]+)[A-Za-z0-9_\-]{8,}', re.I)

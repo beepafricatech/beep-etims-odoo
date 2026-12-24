@@ -1,12 +1,12 @@
 # Copyright (C) 2026 Beep Africa Technologies Limited. License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 {
-    'name': 'Beep eTIMS (KRA)',
-    'version': '17.0.1.0.0',
-    'summary': 'Every posted customer invoice signed by KRA eTIMS through the Beep eTIMS API, with the KRA invoice number and QR code on the PDF',
+    'name': 'Beep Tax (KRA eTIMS)',
+    'version': '17.0.2.0.0',
+    'summary': 'Every posted customer invoice signed by KRA eTIMS through Beep Tax, with the KRA invoice number and QR code on the PDF',
     'description': """
-Beep eTIMS for Odoo
-===================
-Sends every posted customer invoice to KRA eTIMS through the Beep eTIMS API and prints the KRA invoice number,
+Beep Tax for Odoo
+=================
+Sends every posted customer invoice to KRA eTIMS through Beep Tax and prints the KRA invoice number,
 receipt numbers, signature and QR code on the invoice. Credit notes become eTIMS credit notes. A queue with retries
 keeps Odoo working when Beep or KRA is slow: posting never waits for KRA.
 """,

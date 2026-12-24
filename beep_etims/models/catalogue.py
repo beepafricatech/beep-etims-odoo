@@ -20,12 +20,12 @@ def _check_class(records, field):
 
 class AccountTax(models.Model):
     _inherit = 'account.tax'
-    beep_tax_type = fields.Selection(LETTERS, 'eTIMS tax type', help='Empty: chosen by the rate (16% B, 8% E, 0% as set in Beep eTIMS).')
+    beep_tax_type = fields.Selection(LETTERS, 'eTIMS tax type', help='Empty: chosen by the rate (16% B, 8% E, 0% as set in Beep Tax).')
 
 
 class ProductTemplate(models.Model):
     _inherit = 'product.template'
-    beep_item_class = fields.Char('KRA item class', size=10, help="KRA's classification code (8 digits). Empty: the category's, else the default in Beep eTIMS.")
+    beep_item_class = fields.Char('KRA item class', size=10, help="KRA's classification code (8 digits). Empty: the category's, else the default in Beep Tax.")
 
     @api.constrains('beep_item_class')
     def _check_beep_item_class(self):
