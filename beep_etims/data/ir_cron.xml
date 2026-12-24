@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Beep Africa Technologies Limited. License LGPL-3.0 or later. -->
 <odoo noupdate="1">
     <record id="ir_cron_beep_etims_send" model="ir.cron">
-        <field name="name">Beep eTIMS: send queued documents</field>
+        <field name="name">Beep Tax: send queued documents</field>
         <field name="model_id" ref="model_beep_etims_job"/>
         <field name="state">code</field>
         <field name="code">model._cron_send()</field>
@@ -11,7 +11,7 @@
         <field name="active" eval="True"/>
     </record>
     <record id="ir_cron_beep_etims_clean" model="ir.cron">
-        <field name="name">Beep eTIMS: forget old webhook events</field>
+        <field name="name">Beep Tax: forget old webhook events</field>
         <field name="model_id" ref="model_beep_etims_job"/>
         <field name="state">code</field>
         <field name="code">model._cron_clean()</field>

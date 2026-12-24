@@ -1,5 +1,5 @@
-# The address Beep eTIMS posts sale.* and credit_note.* events to: /beep_etims/webhook/<token>. The token (random,
-# one per company) only says which company's secret to check: the proof is the Beep-Signature HMAC over the raw body
+# The address Beep Tax posts document.signed and document.rejected events to: /beep_etims/webhook/<token>. The token (random,
+# one per company) only says which company's secret to check: the proof is the X-Signature HMAC over the raw body
 # (+-300 s), then the event id is claimed once (a replayed delivery changes nothing) and the event must name this
 # company's Beep account. The document in the event is read exactly like an API answer: "signed" only with a KRA
 # invoice number.
@@ -42,16 +42,16 @@ class BeepEtimsWebhook(http.Controller):
         cfg = env['beep.etims.config'].search([('webhook_token', '=', token)], limit=1)
         if not cfg:
             return _answer(404, 'not found')
-        bad = webhook.verify([cfg._webhook_secret()], request.httprequest.headers.get('Beep-Signature', ''), raw, int(time.time()))
+        bad = webhook.verify([cfg._webhook_secret()], request.httprequest.headers.get(webhook.HEADER, ''), raw, int(time.time()))
         if bad:
-            _logger.warning('Beep eTIMS webhook refused: %s', bad)
+            _logger.warning('Beep Tax webhook refused: %s', bad)
             return _answer(401, bad)
         ev = webhook.event(raw)
         if ev is None:
             return _answer(400, 'not an event')
-        if cfg.beep_account and ev.get('account') and ev.get('account') != cfg.beep_account:
+        if cfg.beep_account and str(ev.get('account_id')) != cfg.beep_account:
             return _answer(403, 'another account')
-        if cfg.key_mode and ev.get('mode') and ev.get('mode') != cfg.key_mode:
+        if cfg.key_mode and ev['data'].get('mode') != cfg.key_mode:
             return _answer(200, 'ignored')
         store = JobStore(OdooAdapter(env))
         if not store.claim_event(ev['id'], int(time.time())):

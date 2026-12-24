@@ -1,7 +1,7 @@
-# A small client for the Beep eTIMS API v1 (beep-etims-api docs/API.md), with only what the ERP connectors use.
+# A small client for the Beep Tax API v1 (CONTRACT.md), with only what the ERP connectors use.
 # Every call is one attempt: retries belong to the queue (worker.py), always with the same Idempotency-Key.
 #
-# The base URL is fixed (https://etims-api.beepafrica.com). Only code may change it (tests, a local fake): the
+# The base URL is fixed (https://tax.beepafrica.com). Only code may change it (tests, a local fake): the
 # settings never take a URL, so a stolen admin session cannot point the key at another server. TLS certificates are
 # verified (the system's CA store); redirects are never followed (the key would go with them). Port of
 # core/src/Api/Client.php.
@@ -20,9 +20,12 @@ import urllib.request
 
 from .outcome import Outcome
 
-BASE_URL = 'https://etims-api.beepafrica.com'
-VERSION = '1.0.0'
-KEY_RE = re.compile(r'^etk_(test|live)_[A-Za-z0-9_]{16,96}$')
+BASE_URL = 'https://tax.beepafrica.com'
+API = '/api/v1'
+VERSION = '2.0.0'
+KEY_RE = re.compile(r'^bt_(test|live)_[0-9a-f]{48}$')
+_OLD_KEY_RE = re.compile(r'^et[kp]_(test|live)_')  # upgrade: a key of the service Beep Tax replaced
+_DOC_ID_RE = re.compile(r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$')
 _IDEM_RE = re.compile(r'^[A-Za-z0-9._:\-]{1,255}$')
 _HOST_RE = re.compile(r'^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$')
 
@@ -37,12 +40,22 @@ def valid_key(key):
 
 
 def masked(key):
-    """etk_test_...abcd: what a settings page may show of a saved key."""
+    """bt_test_...abcd: what a settings page may show of a saved key."""
     k = str(key or '')
     if not k:
         return ''
-    m = re.match(r'^(et[kp]_(?:test|live)_)', k)
+    m = re.match(r'^((?:bt|et[kp])_(?:test|live)_)', k)
     return (m.group(1) if m else '') + '…' + k[-4:]
+
+
+def old_key(key):
+    """A key of the service Beep Tax replaced: nothing is sent with it, the queue waits for the new key."""
+    return bool(_OLD_KEY_RE.match(str(key or '').strip()))
+
+
+def document_id(i):
+    """A Beep Tax document id (a UUID); ids of the service it replaced look different and are never asked for."""
+    return isinstance(i, str) and bool(_DOC_ID_RE.match(i))
 
 
 def base_allowed(base):
@@ -114,28 +127,34 @@ class Client:
         self.key = str(key or '').strip()
         self.base = (base or BASE_URL).rstrip('/')
         self.transport = transport or urllib_transport
-        self.user_agent = 'BeepEtimsConnector/%s (%s)' % (VERSION, re.sub(r'[^A-Za-z0-9./ -]', '', platform))
+        self.user_agent = 'BeepTaxConnector/%s (%s)' % (VERSION, re.sub(r'[^A-Za-z0-9./ -]', '', platform))
         self.timeout = timeout
         if not base_allowed(self.base):
             raise ValueError('base_url_not_allowed')
 
-    def create_sale_raw(self, js, idem):
-        return self._call('POST', '/v1/sales', js, idem)
+    def create_document_raw(self, js, idem):
+        return self._call('POST', '/documents', js, idem)
 
-    def create_credit_note_raw(self, js, idem):
-        return self._call('POST', '/v1/credit-notes', js, idem)
-
-    def get_sale(self, i):
-        return self._call('GET', '/v1/sales/' + urllib.parse.quote(i, safe=''), None, '')
-
-    def get_credit_note(self, i):
-        return self._call('GET', '/v1/credit-notes/' + urllib.parse.quote(i, safe=''), None, '')
+    def get_document(self, i):
+        return self._call('GET', '/documents/' + urllib.parse.quote(str(i), safe=''), None, '')
 
     def account(self):
-        return self._call('GET', '/v1/account', None, '')
+        return self._call('GET', '/account', None, '')
 
-    def create_webhook_endpoint(self, url, events, idem):
-        return self._call('POST', '/v1/webhook-endpoints', dumps({'url': url, 'events': list(events)}), idem)
+    def create_webhook(self, url, events, description=''):
+        return self._call('POST', '/webhooks', dumps({'url': url, 'events': list(events), 'description': description}), '')
+
+    def delete_webhook(self, i):
+        return self._call('DELETE', '/webhooks/%d' % int(i), None, '')
+
+    def register_webhook(self, url, events, description=''):
+        """Register our address once: an earlier registration of the same address is removed first, because its secret
+        is shown only when it is made. The Outcome's data has the new secret."""
+        o = self._call('GET', '/webhooks', None, '')
+        for w in o.data.get('data') or [] if o.http == 200 and isinstance(o.data.get('data'), list) else []:
+            if isinstance(w, dict) and w.get('url') == url and isinstance(w.get('id'), int):
+                self.delete_webhook(w['id'])
+        return self.create_webhook(url, events, description)
 
     def _call(self, method, path, body, idem):
         headers = {'Authorization': 'Bearer ' + self.key, 'Accept': 'application/json', 'User-Agent': self.user_agent}
@@ -145,5 +164,5 @@ class Client:
             if not _IDEM_RE.match(idem):
                 raise ValueError('bad_idempotency_key')
             headers['Idempotency-Key'] = idem
-        r = self.transport(method, self.base + path, headers, body, self.timeout)
+        r = self.transport(method, self.base + API + path, headers, body, self.timeout)
         return Outcome.from_response(r)

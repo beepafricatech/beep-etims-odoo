@@ -1,4 +1,4 @@
-# An ERP invoice, as each adapter describes it, becomes the body of POST /v1/sales (API section 5.1). Port of
+# An ERP invoice, as each adapter describes it, becomes the body of POST /documents (type "invoice"). Port of
 # core/src/SaleBuilder.php (same input shape, same output, byte for byte: tests/erp/test_parity.py).
 #
 # The adapter gives VAT-inclusive line totals after the line's own discounts, plus any document-level discount and
@@ -17,7 +17,8 @@ from .errors import BuildError
 
 SHIPPING_SKU = 'DELIVERY'
 PIN_RE = re.compile(r'^[A-Z]\d{9}[A-Z]$')
-PRODUCT_TYPES = ('raw_material', 'goods', 'service')
+PRODUCT_TYPES = ('goods', 'service')
+NAME_MAX = 120
 BUYER_PIN = 'pin'
 BUYER_PIN_NAME = 'pin_name'
 BUYER_PIN_NAME_PHONE = 'pin_name_phone'
@@ -45,6 +46,7 @@ def build(order, settings, platform, now=None):
     vat_off = 'vat_registered' in settings and not settings['vat_registered']
     default_class = item_class(str(settings.get('item_class', '') or ''))
     out = []
+    items = {}  # sku -> its details: one SKU is one item, with one name, class and tax
     for x in lines_in:
         code = skus.of(str(x.get('sku', '') or ''), str(x.get('product_id', '') or ''))
         if x.get('tax_type') in taxmap.LETTERS:
@@ -53,15 +55,19 @@ def build(order, settings, platform, now=None):
             ttype = taxmap.letter(x.get('tax_rate', '0'), str(x.get('tax_class', '') or ''), settings)
         if vat_off:
             ttype = 'D'
-        extra = {'name': name(str(x.get('name', code) if x.get('name') is not None else code)), 'tax_type': ttype}
+        extra = {'name': name(str(x.get('name', code) if x.get('name') is not None else code)), 'tax': taxmap.WORDS[ttype]}
         cls = item_class(str(x.get('item_class', '') or '')) or default_class
         if cls:
-            extra['item_class'] = cls
+            extra['class_code'] = cls
         if x.get('product_type') in PRODUCT_TYPES:
-            extra['product_type'] = x['product_type']
-        for u in ('quantity_unit', 'packaging_unit'):
+            extra['type'] = x['product_type']
+        for u, field in (('quantity_unit', 'unit'), ('packaging_unit', 'package')):
             if isinstance(x.get(u), str) and _UNIT_RE.match(x[u]):
-                extra[u] = x[u]
+                extra[field] = x[u]
+        if code in items and items[code]['tax'] != extra['tax']:
+            code = code[:62] + '-' + ttype
+        # The same SKU twice on an invoice with another name: the first line's details, or it is refused.
+        extra = items.setdefault(code, extra)
         for p in priced(code, x['quantity'], int(x['total_cents'])):
             row = dict(p)
             for k, v in extra.items():
@@ -79,15 +85,15 @@ def build(order, settings, platform, now=None):
         if vat_off:
             ttype = 'D'
         line = {'sku': SHIPPING_SKU, 'quantity': '1', 'unit_price': money.decimal(int(s['total_cents'])),
-                'name': name(str(s.get('name') or 'Delivery')), 'tax_type': ttype, 'product_type': 'service'}
+                'name': name(str(s.get('name') or 'Delivery')), 'tax': taxmap.WORDS[ttype], 'type': 'service'}
         if default_class:
-            line['item_class'] = default_class
+            line['class_code'] = default_class
         out.append(line)
     if not out:
         raise BuildError('err.no_lines')
     if len(out) > 999:
         raise BuildError('err.invalid', ('more than 999 lines',))
-    body = {'reference': str(order['reference']), 'payment_type': payment_type.valid(str(order.get('payment_type', '') or '')), 'lines': out}
+    body = {'type': 'invoice', 'reference': str(order['reference']), 'payment_method': payment_type.valid(str(order.get('payment_type', '') or '')), 'lines': out}
     br = str(settings.get('branch', '') or '')
     if re.match(r'^\d{2}$', br):
         body['branch'] = br
@@ -96,7 +102,7 @@ def build(order, settings, platform, now=None):
         body['customer'] = c
     paid = int(order.get('paid_at', 0) or 0)
     if 0 < paid <= now and now - paid < 6 * 86400:
-        body['confirmed_at'] = nairobi(paid)
+        body['issued_at'] = nairobi(paid)
     body['metadata'] = {'source': platform[:40], 'order_id': str(order.get('order_id', '') or '')[:64]}
     return body
 
@@ -138,8 +144,7 @@ def priced(code, qty, total_cents):
 
 def suffixed(code, letter):
     """The SKU of a product under one eTIMS tax type ("MUG-B", "MUG-C"): an ERP sells the same product at 16 % at
-    home and 0 % for export (fiscal positions), and Beep's catalogue keeps the tax type an item was first made with,
-    so each tax type is its own item (erp_invoice.py; the WHMCS connector does the same)."""
+    home and 0 % for export (fiscal positions), and a KRA item has one tax type, so each tax type is its own item (erp_invoice.py; the WHMCS connector does the same)."""
     return code[:62] + '-' + letter
 
 
@@ -166,7 +171,7 @@ def customer(order, mode):
     if not PIN_RE.match(pin):
         return None
     mode = buyer_mode(mode)
-    c = {'pin': pin}
+    c = {'tax_id': pin}
     if mode == BUYER_PIN:
         return c
     nm = buyer_name(str(order.get('customer_company', '') or '')) or buyer_name(str(order.get('customer_name', '') or ''))
@@ -202,7 +207,7 @@ def buyer_phone(p):
 
 def name(n):
     n = _CTRL.sub(' ', _strip_tags(n)).strip()
-    return 'Item' if n == '' else n[:200]
+    return 'Item' if n == '' else n[:NAME_MAX].strip()
 
 
 def nairobi(ts):

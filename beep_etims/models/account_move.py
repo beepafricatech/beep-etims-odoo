@@ -1,9 +1,9 @@
-# Customer invoices and credit notes: posted -> queued for Beep eTIMS (in the same transaction; sent by the cron after
+# Customer invoices and credit notes: posted -> queued for Beep Tax (in the same transaction; sent by the cron after
 # the commit), the KRA receipt shown on the form and printed on the PDF, and a signed (or possibly signed) invoice can
 # no longer be reset to draft or cancelled: a credit note corrects it.
 #
 # Idempotency: one key per invoice and version ("odoo-<company>-<move id>-paid", "...-v2" ...). The version goes up
-# only when an invoice whose last document left nothing at Beep (refused before numbering, invalid, or never built)
+# only when an invoice whose last document left nothing at Beep Tax (refused, invalid, or never built)
 # is reset and posted again; posting the same version twice, two crons, a crash: never a second KRA invoice.
 #
 # Copyright (C) 2026 Beep Africa Technologies Limited. License LGPL-3.0 or later.
@@ -15,7 +15,7 @@ from markupsafe import Markup
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
-from ..beep_core import connector, erp_invoice, keys, sale_builder, strings
+from ..beep_core import connector, credit_builder, erp_invoice, keys, sale_builder, strings
 from ..beep_core.errors import BuildError
 
 REASONS = [('refund', 'Refund'), ('damaged', 'Damaged'), ('missing_quantity', 'Missing quantity'), ('missing_data', 'Missing data'),
@@ -23,6 +23,8 @@ REASONS = [('refund', 'Refund'), ('damaged', 'Damaged'), ('missing_quantity', 'M
            ('wrong_customer_name', 'Wrong customer name'), ('wrong_amount', 'Wrong amount'), ('wrong_quantity', 'Wrong quantity'),
            ('wrong_items', 'Wrong items'), ('wrong_tax_type', 'Wrong tax type'), ('other', 'Other')]
 PLATFORM = 'odoo'
+# What Beep Tax and KRA answered: written by this module only, never by a user (a form's readonly does not bind an API call).
+ANSWER = {'beep_etims_state': False, 'beep_kra_invoice_no': False, 'beep_etims_error': False, 'beep_etims_test': False, 'beep_etims_version': 0}
 
 
 class AccountMove(models.Model):
@@ -77,7 +79,8 @@ class AccountMove(models.Model):
             prefix = cfg.reference_prefix or ''
             try:
                 inv = move._beep_describe(cfg, now)
-            except BuildError as e:
+                order = erp_invoice.sale_order(inv, settings, prefix) if move.move_type == 'out_invoice' else None
+            except BuildError as e:   # the invoice is posted all the same; its receipt waits for whoever can answer
                 inv, err = None, e
             if move.move_type == 'out_invoice':
                 version = max(1, move.beep_etims_version or 1)
@@ -86,7 +89,7 @@ class AccountMove(models.Model):
                                      str(move.id) if version <= 1 else '%s-v%d' % (move.id, version), str(err), now)
                     r = 'failed'
                 else:
-                    r = connector.sale(store, PLATFORM, shop, shop, erp_invoice.sale_order(inv, settings, prefix), settings, now, version)
+                    r = connector.sale(store, PLATFORM, shop, shop, order, settings, now, version)
             else:
                 sale = move.reversed_entry_id
                 sale_job = store.by_key(keys.sale(PLATFORM, shop, str(sale.id) if (sale.beep_etims_version or 1) <= 1 else '%s-v%d' % (sale.id, sale.beep_etims_version))) if sale else None
@@ -113,6 +116,20 @@ class AccountMove(models.Model):
         Job.invalidate_model()
         if queued:
             self.env.ref('beep_etims.ir_cron_beep_etims_send')._trigger()
+
+    def _beep_rebuild(self, cfg, job):
+        """The body for a queued document, from the invoice as it is now (raises BuildError when it cannot be described)."""
+        self.ensure_one()
+        settings, prefix = cfg._settings(), cfg.reference_prefix or ''
+        inv = self._beep_describe(cfg, int(job['created_at']))
+        if job['kind'] == 'sale':
+            return sale_builder.build(erp_invoice.sale_order(inv, settings, prefix), settings, PLATFORM)
+        sale = self.reversed_entry_id
+        sale_job = sale._beep_etims_job() if sale else None
+        if not sale_job:
+            raise BuildError('erp.no_sale')
+        body = credit_builder.build(erp_invoice.credit_refund(inv, settings, prefix), PLATFORM, str(sale.id))
+        return dict(body, _sale_key=sale_job.idem_key)
 
     def _beep_describe(self, cfg, now):
         """This move in the shape of beep_core/erp_invoice.py (raises BuildError when it cannot be described)."""
@@ -144,6 +161,18 @@ class AccountMove(models.Model):
                              'phone': (p.mobile if 'mobile' in p._fields else '') or p.phone or ''}}
 
     # ---- a signed invoice stays as it is ----
+    @api.model_create_multi
+    def create(self, vals_list):
+        return super().create([dict(v, **ANSWER) for v in vals_list])
+
+    def write(self, vals):
+        # superuser as well as the flag: a user can send any context with a call
+        if ANSWER.keys() & vals.keys() and not (self.env.su and self.env.context.get('beep_etims_internal')):
+            raise UserError(strings.t('erp.answer_only'))
+        if vals.get('state', 'posted') != 'posted' and self._beep_locked():
+            raise UserError(strings.t('erp.no_cancel'))
+        return super().write(vals)
+
     def _beep_locked(self):
         for m in self.filtered(lambda m: m.move_type in ('out_invoice', 'out_refund')):
             j = m._beep_etims_job()

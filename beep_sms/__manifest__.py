@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Beep Africa Technologies Limited. License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 {
     'name': 'Beep SMS',
-    'version': '18.0.1.0.0',
+    'version': '18.0.2.0.0',
     'summary': "SMS to customers when an invoice is posted or paid, and Odoo's own SMS sent through Beep SMS",
     'description': """
 Beep SMS for Odoo

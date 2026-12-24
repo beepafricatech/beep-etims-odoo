@@ -5,19 +5,20 @@
         <field name="name">beep.etims.config.form</field>
         <field name="model">beep.etims.config</field>
         <field name="arch" type="xml">
-            <form string="Beep eTIMS">
+            <form string="Beep Tax">
                 <header>
                     <button name="action_test_connection" type="object" string="Test the connection" class="btn-primary"/>
                     <button name="action_send_now" type="object" string="Send waiting documents now"/>
                 </header>
                 <sheet>
-                    <div class="oe_title"><h1>Beep eTIMS</h1>
-                        <p>Every posted customer invoice is signed by KRA eTIMS through the Beep eTIMS API; credit notes become eTIMS credit notes.</p></div>
+                    <div class="alert alert-warning" role="alert" invisible="not problem_text"><field name="problem_text" nolabel="1"/></div>
+                    <div class="oe_title"><h1>Beep Tax</h1>
+                        <p>Every posted customer invoice is signed by KRA eTIMS through Beep Tax; credit notes become eTIMS credit notes.</p></div>
                     <group>
                         <group string="Connection">
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="enabled"/>
-                            <field name="api_key" password="True" placeholder="etk_test_… or etk_live_…"/>
+                            <field name="api_key" password="True" placeholder="bt_test_… or bt_live_…"/>
                             <field name="api_key_hint"/>
                             <field name="key_mode"/>
                             <field name="beep_account"/>
@@ -44,7 +45,7 @@
         <field name="name">beep.etims.config.tree</field>
         <field name="model">beep.etims.config</field>
         <field name="arch" type="xml">
-            <list string="Beep eTIMS">
+            <list string="Beep Tax">
                 <field name="company_id"/>
                 <field name="enabled"/>
                 <field name="key_mode"/>
@@ -53,7 +54,7 @@
         </field>
     </record>
     <record id="action_beep_etims_config" model="ir.actions.act_window">
-        <field name="name">Beep eTIMS</field>
+        <field name="name">Beep Tax</field>
         <field name="res_model">beep.etims.config</field>
         <field name="view_mode">list,form</field>
     </record>

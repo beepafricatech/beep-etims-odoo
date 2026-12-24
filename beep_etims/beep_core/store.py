@@ -6,7 +6,7 @@
 # Job statuses:
 #   pending  waiting to be sent (next_at), also after a failed attempt that will be retried
 #   sending  claimed by a worker until lease_until (a crashed worker's job is picked up again after it)
-#   waiting  accepted by Beep eTIMS (202): waiting for the webhook, polled from time to time
+#   waiting  accepted by Beep Tax (202): waiting for the webhook, polled from time to time
 #   signed   KRA signed it (receipt filled); pushed = 1 once written to the ERP's invoice (kind "sms": sent)
 #   failed   needs a person
 #
@@ -18,8 +18,9 @@ from . import scrub
 from .client import dumps
 
 LEASE = 120
+NEW_KEY = ('rejected', 'invalid', 'reused', 'duplicate', 'old_sale', 'old_uncertain')  # nothing of ours is at Beep Tax: the next send is a new attempt
 COLUMNS = ('status', 'attempts', 'next_at', 'lease_until', 'sale_id', 'invoice_no', 'receipt', 'pushed', 'error_code',
-           'error', 'payload')
+           'error', 'payload', 'reference')
 LIST_COLUMNS = ('id', 'kind', 'source_id', 'order_id', 'reference', 'status', 'attempts', 'next_at', 'sale_id',
                 'invoice_no', 'receipt', 'error_code', 'error', 'created_at', 'updated_at')
 
@@ -66,6 +67,7 @@ class SqliteAdapter:
             'CREATE INDEX IF NOT EXISTS beep_etims_job_due ON beep_etims_job (status, next_at)',
             'CREATE INDEX IF NOT EXISTS beep_etims_job_order ON beep_etims_job (shop, order_id)',
             'CREATE INDEX IF NOT EXISTS beep_etims_job_sale ON beep_etims_job (sale_id)',
+            'CREATE INDEX IF NOT EXISTS beep_etims_job_ref ON beep_etims_job (reference)',
             'CREATE TABLE IF NOT EXISTS beep_etims_event (id INTEGER PRIMARY KEY AUTOINCREMENT, event_id TEXT NOT NULL UNIQUE, received_at INTEGER NOT NULL)',
             "CREATE TABLE IF NOT EXISTS beep_etims_state (shop TEXT PRIMARY KEY, paused_until INTEGER NOT NULL DEFAULT 0, failures INTEGER NOT NULL DEFAULT 0, problem TEXT NOT NULL DEFAULT '', last_ok_at INTEGER NOT NULL DEFAULT 0)",
         ):
@@ -117,6 +119,19 @@ class JobStore:
         r = self._rows('SELECT * FROM %s WHERE shop = ? AND sale_id = ?' % self.J, (shop, sale_id))
         return r[0] if r else None
 
+    def by_reference(self, shop, kind, reference):
+        """The document of a kind under a reference that Beep Tax has not named an id for yet."""
+        if not reference:
+            return None
+        r = self._rows('SELECT * FROM %s WHERE shop = ? AND kind = ? AND reference = ? AND sale_id = \'\' ORDER BY %s DESC LIMIT 1' % (self.J, self.ID), (shop, kind, str(reference)[:64]))
+        return r[0] if r else None
+
+    def old_rows(self, shop):
+        """Unsigned rows written before version 2 (upgrade.py)."""
+        p = ['{"reference":%', '{"sale":%'] + ([shop] if shop else [])
+        return self._rows("SELECT * FROM %s WHERE status IN ('pending', 'sending', 'waiting', 'failed') AND kind <> 'sms' AND (payload LIKE ? OR payload LIKE ?)%s ORDER BY %s LIMIT 5000"
+                          % (self.J, ' AND shop = ?' if shop else '', self.ID), p)
+
     def sale_of(self, shop, order_id):
         r = self._rows("SELECT * FROM %s WHERE shop = ? AND order_id = ? AND kind = 'sale' ORDER BY %s LIMIT 1" % (self.J, self.ID), (shop, str(order_id)))
         return r[0] if r else None
@@ -125,12 +140,18 @@ class JobStore:
         return self._rows('SELECT * FROM %s WHERE shop = ? AND order_id = ? ORDER BY %s' % (self.J, self.ID), (shop, str(order_id)))
 
     def due(self, shop, now, limit):
+        """Due jobs, oldest first; those of a paused company are left out, so they never hold up another company's."""
         where = ("((status = 'pending' AND next_at <= ?) OR (status = 'sending' AND lease_until < ?) OR "
                  "(status = 'waiting' AND next_at <= ?) OR (status = 'signed' AND pushed = 0 AND next_at <= ?))")
         p = [now, now, now, now]
         if shop != '':
             where += ' AND shop = ?'
             p.append(shop)
+        for r in self.db.rows('SELECT shop, problem FROM %s WHERE paused_until > ?' % self.S, (int(now),)):
+            key, sms = str(r['shop']), str(r['shop']).endswith('|sms')
+            hold = " AND status <> 'waiting'" if str(r['problem'] or '').startswith('hold:') else ''  # still polled
+            where += " AND NOT (shop = ? AND status <> 'signed' AND kind %s 'sms'%s)" % ('=' if sms else '<>', hold)
+            p.append(key[:-4] if sms else key)
         p.append(max(1, min(1000, int(limit))))
         return self._rows('SELECT * FROM %s WHERE %s ORDER BY %s LIMIT ?' % (self.J, where, self.ID), p)
 
@@ -151,26 +172,31 @@ class JobStore:
             p.append(scrub.text(str(v)) if k == 'error' else v)
         sets.append('updated_at = ?')
         p += [now, int(jid)]
-        self.db.exec('UPDATE %s SET %s WHERE %s = ?' % (self.J, ', '.join(sets), self.ID), p)
+        # A signed document never becomes anything else, whichever answer comes last (webhook, poll, two workers).
+        keep = " AND status <> 'signed'" if f.get('status', 'signed') != 'signed' else ''
+        self.db.exec('UPDATE %s SET %s WHERE %s = ?%s' % (self.J, ', '.join(sets), self.ID, keep), p)
 
-    def retry(self, shop, jid, now):
-        """A person asks to send a job again (failed or pending only). A refusal before numbering needs a new key."""
+    def retry(self, shop, jid, now, body=None):
+        """A person asks to send a job again (failed or pending only). body: the corrected document, only taken when the
+        last one left nothing at Beep Tax. After a refusal the corrected document needs a new key; a document whose
+        answer was lost keeps its key and body, so it is never signed twice."""
         j = self.get(shop, jid)
-        if not j or j['status'] not in ('failed', 'pending') or j['error_code'] == 'build':
+        if not j or j['status'] not in ('failed', 'pending') or j['error_code'] == 'old_accepted' or (j['error_code'] == 'build' and not body):
             return False
-        if j['error_code'] == 'rejected_kra' and j['sale_id']:
-            self.update(jid, {'status': 'waiting', 'next_at': now, 'error_code': '', 'error': ''}, now)
-            return True
         try:
             payload = json.loads(j['payload'] or '{}')
         except ValueError:
             payload = {}
         if not isinstance(payload, dict):
             payload = {}
-        if j['error_code'] in ('rejected', 'invalid', 'reused'):
-            payload['_gen'] = int(payload.get('_gen', 1)) + 1
+        gen = int(payload.get('_gen', 1) or 1)
+        if body and (j['error_code'] in NEW_KEY + ('build',)):
+            payload = dict(body)
+            self.update(jid, {'reference': str(body['reference'])[:64]}, now)
+        if j['error_code'] in NEW_KEY + ('build',):
+            payload['_gen'] = gen + 1
         self.update(jid, {'status': 'pending', 'next_at': now, 'attempts': 0,
-                          'sale_id': '' if j['error_code'] == 'rejected' else j['sale_id'], 'error_code': '',
+                          'sale_id': '' if j['error_code'] in NEW_KEY else j['sale_id'], 'error_code': '',
                           'error': '', 'payload': dumps(payload)}, now)
         self.set_state(shop, {'paused_until': 0})
         return True
@@ -209,6 +235,12 @@ class JobStore:
         s.update(f)
         self.db.upsert('state', 'shop', {'shop': shop, 'paused_until': int(s['paused_until']), 'failures': int(s['failures']),
                                          'problem': scrub.text(str(s['problem']))[:255], 'last_ok_at': int(s['last_ok_at'])})
+
+    def key_changed(self, shop, now):
+        """A new key was saved, or it works again: forget the pause and its problem, and send what waits now."""
+        self.set_state(shop, {'paused_until': 0, 'failures': 0, 'problem': ''})
+        self.db.exec("UPDATE %s SET next_at = ? WHERE shop = ? AND kind <> 'sms' AND status IN ('pending', 'waiting') AND error_code <> ''" % self.J,
+                     (int(now), shop))
 
     def purge_shop(self, shop):
         self.db.exec('DELETE FROM %s WHERE shop = ?' % self.J, (shop,))

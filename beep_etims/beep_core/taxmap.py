@@ -1,5 +1,6 @@
-# ERP tax -> eTIMS tax type (A exempt, B VAT 16 %, C zero-rated, D non-VAT, E 8 %; API section 7).
-# Settings (same keys as the PHP connectors): vat_registered, zero_rate (A|C|D), map (tax template / tax id -> letter,
+# ERP tax -> eTIMS tax type (A exempt, B VAT 16 %, C zero-rated, D non-VAT, E 8 %): the letters the settings keep. The
+# API takes a word for each (WORDS).
+# Settings (same keys as the PHP connectors): vat_registered, zero_rate (A|B|C|D; none: such sales wait), map (tax template / tax id -> letter,
 # wins over the rate), shipping (A-E or '' = by the rate). Port of core/src/TaxMap.php.
 #
 # Copyright (C) 2026 Beep Africa Technologies Limited. MIT licence (see LICENSE).
@@ -10,6 +11,7 @@ import re
 from .errors import BuildError
 
 LETTERS = ('A', 'B', 'C', 'D', 'E')
+WORDS = {'A': 'exempt', 'B': 'standard', 'C': 'zero', 'D': 'outside', 'E': 'reduced'}
 _RATE_RE = re.compile(r'^\s*(\d{1,3})(?:\.(\d+))?\s*%?\s*$')
 
 
@@ -42,8 +44,12 @@ def letter(rate, class_key, settings):
     if bp is None:
         raise BuildError('err.tax_rate', (str(rate),))
     if bp == 0:
-        z = str(settings.get('zero_rate', 'C'))
-        return z if z in ('A', 'C', 'D') else 'C'
+        # No tax on the line: only the business knows why (zero-rated, exempt, outside VAT, or the VAT is inside the price).
+        # Nothing is declared for it until the business has said so.
+        z = str(settings.get('zero_rate') or '')
+        if z not in ('A', 'B', 'C', 'D'):
+            raise BuildError('err.zero_rate')
+        return z
     if abs(bp - 1600) <= 5:
         return 'B'
     if abs(bp - 800) <= 5:

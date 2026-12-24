@@ -1,5 +1,5 @@
 # Stable names: Idempotency-Keys and references. The same invoice always gives the same key, so a second submit
-# event, a crash between sending and saving, or two workers, never sign twice (beep-etims-api section 3).
+# event, a crash between sending and saving, or two workers, never sign twice (CONTRACT.md).
 # Port of core/src/Keys.php.
 #
 # Copyright (C) 2026 Beep Africa Technologies Limited. MIT licence (see LICENSE).

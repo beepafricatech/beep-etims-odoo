@@ -3,7 +3,7 @@
 # SQL through OdooAdapter: every value is a bound parameter, table and column names come only from the core.
 #
 # Posting an invoice only adds a row (in the same transaction, so a rolled-back post leaves nothing) and triggers the
-# cron: Beep eTIMS is called after the commit, by the cron (every minute and on trigger), never while the user waits.
+# cron: Beep Tax is called after the commit, by the cron (every minute and on trigger), never while the user waits.
 #
 # Copyright (C) 2026 Beep Africa Technologies Limited. License LGPL-3.0 or later.
 
@@ -16,7 +16,7 @@ import time
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
-from ..beep_core import connector, receipt as rcpt, scrub, strings, view
+from ..beep_core import client as api_client, connector, receipt as rcpt, scrub, strings, view
 from ..beep_core.store import JobStore
 from ..beep_core.worker import Worker
 
@@ -88,6 +88,15 @@ class OdooPlatform:
             self._clients[shop] = cfg._client() if cfg and cfg.enabled else None
         return self._clients[shop]
 
+    def no_client(self, shop):
+        cfg = self._config(shop)
+        return 'set.key_old' if cfg and api_client.old_key(cfg._key()) else 'err.not_configured'
+
+    def rebuild(self, job):
+        """The document built again from its invoice as it is now; None when that invoice is not posted (any more)."""
+        move, cfg = self._move(job), self._config(job['shop'])
+        return move._beep_rebuild(cfg, job) if move and move.state == 'posted' and cfg else None
+
     def sms_client(self, shop):
         if 'beep.sms.config' not in self.env:
             return None
@@ -128,7 +137,7 @@ class OdooPlatform:
 
 class BeepEtimsJob(models.Model):
     _name = 'beep.etims.job'
-    _description = 'Beep eTIMS document'
+    _description = 'Beep Tax document'
     _order = 'id desc'
     _rec_name = 'reference'
 
@@ -138,7 +147,7 @@ class BeepEtimsJob(models.Model):
     kind = fields.Selection([('sale', 'Invoice'), ('credit', 'Credit note'), ('sms', 'SMS')], required=True, readonly=True)
     source_id = fields.Char(readonly=True)
     order_id = fields.Char(readonly=True, index=True)
-    reference = fields.Char(readonly=True)
+    reference = fields.Char(readonly=True, index=True)
     idem_key = fields.Char(required=True, readonly=True)
     payload = fields.Text(readonly=True, groups='base.group_system')
     status = fields.Selection(STATUSES, required=True, default='pending', readonly=True, index=True)
@@ -183,7 +192,7 @@ class BeepEtimsJob(models.Model):
             cfg = self.env['beep.etims.config'].sudo().search([('company_id', '=', j.company_id.id)], limit=1)
             if j.company_id not in self.env.user.company_ids:
                 continue
-            connector.retry(store, j.shop, j.id, cfg._settings() if cfg else {}, 'odoo', int(time.time()))
+            connector.retry(store, j.shop, j.id, cfg._settings() if cfg else {}, 'odoo', int(time.time()), OdooPlatform(self.env).rebuild)
         self.env['beep.etims.job'].invalidate_model()
         self.env.ref('beep_etims.ir_cron_beep_etims_send')._trigger()
         return True
@@ -223,7 +232,7 @@ def _qr_png(env, url):
 
 class BeepEtimsEvent(models.Model):
     _name = 'beep.etims.event'
-    _description = 'Beep eTIMS webhook event (replay protection)'
+    _description = 'Beep Tax webhook event (replay protection)'
     event_id = fields.Char(required=True, index=True)
     received_at = fields.Float(digits=(16, 0))
     _sql_constraints = [('event_uniq', 'unique(event_id)', 'Event already received.')]
@@ -231,7 +240,7 @@ class BeepEtimsEvent(models.Model):
 
 class BeepEtimsState(models.Model):
     _name = 'beep.etims.state'
-    _description = 'Beep eTIMS connection state per company'
+    _description = 'Beep Tax connection state per company'
     _rec_name = 'shop'
     shop = fields.Char(required=True, index=True)
     paused_until = fields.Float(digits=(16, 0))

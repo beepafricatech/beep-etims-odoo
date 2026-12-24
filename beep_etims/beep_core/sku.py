@@ -1,4 +1,4 @@
-# The Beep eTIMS catalogue takes SKUs of 1-64 characters A-Z a-z 0-9 . _ / - (API section 7). Other codes become a
+# Beep Tax takes SKUs of 1-64 characters A-Z a-z 0-9 . _ / -. Other codes become a
 # stable code, so the same product is always the same eTIMS item. Port of core/src/Sku.php.
 #
 # Copyright (C) 2026 Beep Africa Technologies Limited. MIT licence (see LICENSE).
