@@ -29,6 +29,7 @@ ERP = {
     'erp.no_sale': ('The invoice this credit note returns was never sent to eTIMS.', 'Ankara ambayo hati hii ya mkopo inarejesha haikuwahi kutumwa kwa eTIMS.'),
     'erp.no_original': ('This credit note does not say which invoice it returns, so it cannot be sent to eTIMS. Cancel it and make the credit note from the invoice itself.',
                         'Hati hii ya mkopo haisemi inarejesha ankara ipi, hivyo haiwezi kutumwa kwa eTIMS. Ifute na utengeneze hati ya mkopo kutoka kwenye ankara yenyewe.'),
+    'erp.below_zero': ('Its total is below zero: money given back is a credit note, so it is not sent to eTIMS as a sale.', 'Jumla yake iko chini ya sifuri: pesa zinazorudishwa ni noti ya mkopo, hivyo haitumwi kwa eTIMS kama mauzo.'),
     'erp.zero': ('It comes to 0.00: there is nothing to sign, so it is not sent to eTIMS.', 'Jumla ni 0.00: hakuna cha kusaini, hivyo haitumwi kwa eTIMS.'),
     'erp.opening': ('An opening invoice is a debt from before this system, not a new sale, so it is not sent to eTIMS.',
                     'Ankara ya kufungulia hesabu ni deni la kabla ya mfumo huu, si mauzo mapya, hivyo haitumwi kwa eTIMS.'),

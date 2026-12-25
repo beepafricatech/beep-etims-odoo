@@ -117,6 +117,8 @@ def _money(inv):
 def sale_order(inv, settings, prefix=''):
     """SaleBuilder's order for an invoice."""
     cur = _money(inv)
+    if (money.cents(inv.get('total')) or 0) < 0:   # money given back is a credit note, never a sale of as much
+        raise BuildError('erp.below_zero')
     lines, disc = _lines(inv, settings)
     _balance(inv, lines, disc, settings)
     c = inv.get('customer') or {}
