@@ -18,7 +18,7 @@ from . import scrub
 from .client import dumps
 
 LEASE = 120
-NEW_KEY = ('rejected', 'invalid', 'reused', 'duplicate', 'old_sale', 'old_uncertain')  # nothing of ours is at Beep Tax: the next send is a new attempt
+NEW_KEY = ('rejected', 'invalid', 'reused', 'duplicate', 'old_sale', 'old_uncertain', 'old', 'sale_failed')  # nothing of ours is at Beep Tax: the next send is a new attempt
 COLUMNS = ('status', 'attempts', 'next_at', 'lease_until', 'sale_id', 'invoice_no', 'receipt', 'pushed', 'error_code',
            'error', 'payload', 'reference')
 LIST_COLUMNS = ('id', 'kind', 'source_id', 'order_id', 'reference', 'status', 'attempts', 'next_at', 'sale_id',

@@ -123,6 +123,17 @@ class BeepEtimsConfig(models.Model):
                 'item_class': self.item_class or '', 'branch': self.branch or '', 'buyer_details': self.buyer_details or 'pin'}
 
     @api.model
+    def _store_key(self, company):
+        """What new Idempotency-Keys name: the company and this database, so that two databases (their numbers both start
+        at 1) never answer for each other."""
+        params = self.env['ir.config_parameter'].sudo()
+        db = params.get_param('beep_etims.install')
+        if not db:
+            db = pysecrets.token_hex(4)
+            params.set_param('beep_etims.install', db)
+        return '%s.%s' % (company.id, db)
+
+    @api.model
     def _for_company(self, company):
         return self.sudo().search([('company_id', '=', company.id)], limit=1)
 

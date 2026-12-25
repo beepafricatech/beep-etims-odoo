@@ -1,6 +1,7 @@
 # A credit note (return) becomes the body of POST /documents (type "credit_note"). "original" is filled in when the job
 # is sent, from the sale job of the same invoice (credit notes always wait for their sale). Port of
-# core/src/CreditBuilder.php.
+# core/src/CreditBuilder.php, plus what only an ERP's credit note has: lines of money without goods ("money"), and
+# "whole": it is refused when it gives back more than is left, because the books would then differ from KRA's.
 #
 # Copyright (C) 2026 Beep Africa Technologies Limited. MIT licence (see LICENSE).
 
@@ -16,8 +17,11 @@ def build(refund, platform, order_id):
     reason = refund.get('reason') if refund.get('reason') in REASONS else 'refund'
     body = {'type': 'credit_note', 'original': '', 'reference': str(refund['reference']), 'reason': reason}
     if not refund.get('full'):
-        lines_in = []
+        lines_in, sale = [], refund.get('sale') if isinstance(refund.get('sale'), dict) else {}
+        off = [x for x in refund.get('lines') or [] if x.get('money') and sale]
         for x in refund.get('lines') or []:
+            if x in off:
+                continue
             m = money.milli(x['quantity'])
             if m is None or m <= 0:
                 continue
@@ -32,9 +36,12 @@ def build(refund, platform, order_id):
                 x['total_cents'] = max(0, x['total_cents'] - parts[i])
         # What is left of the sale. Items take no more than is left of them: what was credited as money before is not
         # credited again, and money for an item of which nothing is left goes on the rest of the sale.
-        sale = refund.get('sale') if isinstance(refund.get('sale'), dict) else {}
         rest = left(sale, refund.get('credits') if isinstance(refund.get('credits'), list) else [])
         adj = max(0, adj)
+        if refund.get('whole') and sale:
+            have, asked = sum(v[1] for v in rest.values()), sum(int(x['total_cents']) for x in lines_in + off)
+            if asked > have:
+                raise BuildError('erp.credit_left', (money.decimal(have),))
         if sale:
             kept = []
             for x in lines_in:
@@ -44,9 +51,19 @@ def build(refund, platform, order_id):
                 adj += x['total_cents'] - c
                 if c <= 0:
                     continue
+                if c == has[1]:
+                    q = has[0]
+                elif q >= has[0]:
+                    q = keep_some(has[0])
                 kept.append({'sku': x['sku'], 'quantity': money.quantity(q * 10), 'total_cents': c})
                 rest[x['sku']] = (has[0] - q, has[1] - c)
             lines_in = kept
+        for x in off:  # money off this item first, then the rest
+            one = {k: v for k, v in rest.items() if k == x['sku']}
+            got = share(one, int(x['total_cents']))
+            rest.update(one)
+            lines_in += got
+            adj += int(x['total_cents']) - sum(y['total_cents'] for y in got)
         ship = int(refund.get('shipping_cents', 0) or 0)
         if ship > 0 and sale_builder.SHIPPING_SKU in rest:
             one = {sale_builder.SHIPPING_SKU: rest[sale_builder.SHIPPING_SKU]}
@@ -59,6 +76,9 @@ def build(refund, platform, order_id):
             other = {k: v for k, v in rest.items() if k not in goods}
             on = min(adj, sum(v[1] for v in goods.values()))
             lines_in += share(goods, on) + share(other, adj - on)
+        got = sum(x['total_cents'] for x in lines_in)
+        if refund.get('whole') and sale and got < asked:  # money of goods that are all back already
+            raise BuildError('erp.credit_left', (money.decimal(got),))
         out = []
         for x in lines_in:
             if x['total_cents'] <= 0:
@@ -93,6 +113,13 @@ def left(sale, credits):
     return {k: v for k, v in rest.items() if v[0] > 0 and v[1] > 0}
 
 
+def keep_some(q):
+    """All but 0.01 of a quantity in hundredths. When only 0.01 is left with more money than is credited, it cannot be split again."""
+    if q < 2:
+        raise BuildError('err.credit_split')
+    return q - 1
+
+
 def share(rest, cents):
     """cents shared over rest, which is reduced by it: per SKU in proportion to its money, with a quantity in proportion
     (to KRA's hundredths), at least 0.01 and never all of it while money is left. No more than is left is shared."""
@@ -104,9 +131,7 @@ def share(rest, cents):
         q, c = rest[k]
         qty = q
         if part < c:
-            if q < 2:
-                raise BuildError('err.credit_split')  # 0.01 is left with more money than this: it cannot be split again
-            qty = max(1, min(q - 1, (2 * q * part + c) // (2 * c)))
+            qty = max(1, min(keep_some(q), (2 * q * part + c) // (2 * c)))
         rest[k] = (q - qty, c - part)
         out.append({'sku': k, 'quantity': money.quantity(qty * 10), 'total_cents': part})
     return out
