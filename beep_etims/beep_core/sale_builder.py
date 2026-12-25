@@ -33,14 +33,17 @@ NAIROBI = datetime.timezone(datetime.timedelta(hours=3))
 def build(order, settings, platform, now=None):
     now = int(now if now is not None else time.time())
     currency = str(order.get('currency', 'KES')).upper()
-    if currency != 'KES':
+    if currency != 'KES' and not order.get('exchange_rate'):
         raise BuildError('err.currency', (currency,))
     lines_in = [dict(x) for x in (order.get('lines') or [])]
     disc = max(0, int(order.get('discount_cents', 0) or 0))
     if disc > 0 and lines_in:
         weights = [max(0, int(x['total_cents'])) for x in lines_in]
-        disc = min(disc, sum(weights))
-        parts = money.allocate(disc, weights)
+        goods = min(disc, sum(weights))
+        parts = money.allocate(goods, weights)
+        ship = order.get('shipping')
+        if disc > goods and isinstance(ship, dict) and int(ship.get('total_cents', 0) or 0) > 0:
+            order = {**order, 'shipping': {**ship, 'total_cents': max(0, int(ship['total_cents']) - (disc - goods))}}  # more than the goods: the delivery was free too
         for i, x in enumerate(lines_in):
             x['total_cents'] = max(0, int(x['total_cents']) - parts[i])
     vat_off = 'vat_registered' in settings and not settings['vat_registered']
@@ -91,9 +94,13 @@ def build(order, settings, platform, now=None):
         out.append(line)
     if not out:
         raise BuildError('err.no_lines')
+    if not sum((money.milli(x['quantity']) // 10 * money.cents(x['unit_price']) + 50) // 100 for x in out):
+        raise BuildError('err.free')
     if len(out) > 999:
         raise BuildError('err.invalid', ('more than 999 lines',))
     body = {'type': 'invoice', 'reference': str(order['reference']), 'payment_method': payment_type.valid(str(order.get('payment_type', '') or '')), 'lines': out}
+    if currency != 'KES':
+        body.update({'currency': currency, 'exchange_rate': str(order['exchange_rate'])})
     br = str(settings.get('branch', '') or '')
     if re.match(r'^\d{2}$', br):
         body['branch'] = br

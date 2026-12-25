@@ -8,9 +8,12 @@
 #                     'rate': '16', 'class_key': '3', 'letter': '', 'item_class': '', 'product_type': 'goods',
 #                     'unit': 'U'}]}
 #
-# 'gross' is what the customer pays for the line, VAT included, after its discount, in KES. 'letter' is an explicit
-# eTIMS tax type (a mapped tax), else 'rate' and 'class_key' go through TaxMap. Negative lines (discount lines) are a
-# document discount; what the lines do not explain (cash rounding, charges outside the lines) is put on the largest
+# 'gross' is what the customer pays for the line, VAT included, after its discount, in the invoice's currency; its sign
+# decides, not the quantity's. Another currency than KES needs 'exchange_rate' (what one unit of it is worth in KES).
+# 'letter' is an explicit eTIMS tax type (a mapped tax), else 'rate' and 'class_key' go through TaxMap. A negative line
+# (discount, down payment, exchange) comes off the lines of its own tax type first, as the ERP counts its VAT, and only
+# the rest off the others. A line with money and no quantity (a price correction) is one of that item, and on a credit
+# note money off that item. 'date' is the invoice's own date. What the lines do not explain (cash rounding, charges outside the lines) is put on the largest
 # line when it is a cent per line at most (rounding), else a "Charges" line (positive) or a discount (negative); the
 # eTIMS document then equals the ERP's total to the cent. Each product is sent under its eTIMS tax type ("MUG-B"),
 # so the same product sold at 0 % for export and at 16 % at home are two eTIMS items.
@@ -32,22 +35,27 @@ def _letter(line, settings):
 
 
 def _lines(inv, settings):
-    out, disc = [], 0
+    out, disc = [], {}  # disc: tax type -> cents to take off, '' when the line has none
     for x in inv.get('lines') or []:
         g = money.cents(x.get('gross'))
         q = money.milli(str(x.get('quantity')).lstrip('-')) if x.get('quantity') is not None else None
         if g is None or q is None:
             raise BuildError('err.invalid', ('amount or quantity of line %s' % (x.get('name') or x.get('sku') or ''),))
-        neg = str(x.get('quantity')).startswith('-')
-        if q == 0 or g == 0:
+        if g == 0:
             continue
-        if g < 0 or neg:
-            disc += abs(g)
+        if g < 0:
+            try:
+                letter = _letter(x, settings)
+            except BuildError:
+                letter = ''
+            disc[letter] = disc.get(letter, 0) - g
             continue
         letter = _letter(x, settings)
         code = sale_builder.suffixed(skus.of(str(x.get('sku') or ''), str(x.get('product_id') or '')), letter)
         line = {'sku': code, 'product_id': str(x.get('product_id') or ''), 'name': str(x.get('name') or code),
-                'quantity': money.quantity(q), 'total_cents': g, 'tax_type': letter}
+                'quantity': money.quantity(q or 1000), 'total_cents': g, 'tax_type': letter}
+        if q == 0:
+            line['money'] = True
         if x.get('item_class'):
             line['item_class'] = str(x['item_class'])
         if x.get('product_type') in sale_builder.PRODUCT_TYPES:
@@ -63,7 +71,9 @@ def _balance(inv, lines, disc, settings):
     if total is None:
         raise BuildError('err.invalid', ('total',))
     total = abs(total)
-    diff = total - (sum(x['total_cents'] for x in lines) - disc)
+    if total == 0 and lines:
+        raise BuildError('erp.zero')
+    diff = total - (sum(x['total_cents'] for x in lines) - sum(disc.values()))
     if diff != 0:
         if lines and abs(diff) <= len(lines):
             big = max(range(len(lines)), key=lambda i: lines[i]['total_cents'])
@@ -74,36 +84,56 @@ def _balance(inv, lines, disc, settings):
             lines.append({'sku': sale_builder.suffixed(CHARGES_SKU, letter), 'name': 'Charges', 'quantity': '1',
                           'total_cents': diff, 'tax_type': letter, 'product_type': 'service'})
         else:
-            disc += -diff
-    if disc > sum(x['total_cents'] for x in lines):
-        raise BuildError('erp.totals', (money.decimal(sum(x['total_cents'] for x in lines) - disc), money.decimal(total)))
-    return disc
+            disc[''] = disc.get('', 0) - diff
+    have, off = sum(x['total_cents'] for x in lines), sum(disc.values())
+    if off > have:
+        raise BuildError('erp.totals', (money.decimal(have - off), money.decimal(total)))
+    rest = 0
+    for letter, cents in disc.items():
+        rest += cents - _take([x for x in lines if x['tax_type'] == letter], cents)
+    _take(lines, rest)
+
+
+def _take(lines, cents):
+    """Take cents off lines in proportion to their money; how much could be taken."""
+    weights = [x['total_cents'] for x in lines]
+    cents = min(cents, sum(weights))
+    if cents > 0:
+        for x, part in zip(lines, money.allocate(cents, weights)):
+            x['total_cents'] -= part
+    return cents
+
+
+def _money(inv):
+    """The currency, and its rate when it is not KES."""
+    cur = str(inv.get('currency') or 'KES').upper()
+    if cur == 'KES':
+        return {'currency': cur}
+    if not inv.get('exchange_rate'):
+        raise BuildError('erp.no_rate', (cur,))
+    return {'currency': cur, 'exchange_rate': str(inv['exchange_rate'])}
 
 
 def sale_order(inv, settings, prefix=''):
     """SaleBuilder's order for an invoice."""
-    cur = str(inv.get('currency') or 'KES').upper()
-    if cur != 'KES':
-        raise BuildError('err.currency', (cur,))
+    cur = _money(inv)
     lines, disc = _lines(inv, settings)
-    disc = _balance(inv, lines, disc, settings)
+    _balance(inv, lines, disc, settings)
     c = inv.get('customer') or {}
-    return {'reference': keys.reference(prefix, inv['number']), 'order_id': str(inv['id']), 'currency': 'KES',
+    return dict(cur, **{'reference': keys.reference(prefix, inv['number']), 'order_id': str(inv['id']), 'date': str(inv.get('date') or ''),
             'paid_at': int(inv.get('posted_at') or 0), 'payment_type': inv.get('payment_type') or 'credit',
             'customer_pin': c.get('pin') or '', 'customer_company': c.get('company') or '', 'customer_name': c.get('name') or '',
-            'customer_phone': c.get('phone') or '', 'lines': lines, 'discount_cents': disc}
+            'customer_phone': c.get('phone') or '', 'lines': lines})
 
 
 def credit_refund(inv, settings, prefix=''):
     """CreditBuilder's refund for a credit note (return): the lines it gives back, at what they are given back for."""
-    cur = str(inv.get('currency') or 'KES').upper()
-    if cur != 'KES':
-        raise BuildError('err.currency', (cur,))
+    cur = _money(inv)
     lines, disc = _lines(inv, settings)
-    disc = _balance(inv, lines, disc, settings)
-    return {'reference': keys.reference(prefix, inv['number']), 'full': False,
-            'lines': [{'sku': x['sku'], 'quantity': x['quantity'], 'total_cents': x['total_cents']} for x in lines],
-            'adjustment_cents': -disc, 'reason': inv.get('reason') or 'refund'}
+    _balance(inv, lines, disc, settings)
+    return dict(cur, **{'reference': keys.reference(prefix, inv['number']), 'full': False, 'whole': True, 'date': str(inv.get('date') or ''),
+            'lines': [{k: x[k] for k in ('sku', 'quantity', 'total_cents', 'money') if k in x} for x in lines],
+            'reason': inv.get('reason') or 'refund'})
 
 
 def error_text(e):

@@ -245,15 +245,33 @@ class TestBeepEtims(BeepCase):
         from ..beep_core import sku
         return sku.of('FLOUR 2KG', str(self.flour.id)) + '-' + letter
 
-    def test_10_other_currency_needs_attention(self):
+    def test_10_other_currency_goes_with_its_rate(self):
         usd = self.env.ref('base.USD')
         usd.active = True
+        self.env['res.currency.rate'].create({'currency_id': usd.id, 'company_id': self.company.id, 'name': '2020-01-01', 'rate': 1 / 129.5})
         m = self.env['account.move'].with_company(self.company).create({
             'move_type': 'out_invoice', 'partner_id': self.partner.id, 'currency_id': usd.id,
             'invoice_line_ids': [Command.create({'product_id': self.mug.id, 'quantity': 1, 'price_unit': 5, 'tax_ids': [Command.set(self.vat16.ids)]})]})
         m.action_post()
-        self.assertEqual(m.beep_etims_state, 'failed')
-        self.assertIn('Kenya shillings', m.beep_etims_error)
+        self.assertEqual(m.beep_etims_state, 'pending', m.beep_etims_error)
+        body = json.loads(self.job(m).sudo().payload)
+        self.assertEqual((body['currency'], body['exchange_rate']), ('USD', '129.5'))
+
+    def test_10b_corrected_credit_note_is_sent(self):
+        m = self.invoice([(self.mug, 1, 1000, self.vat16)])
+        bad = self.env['account.tax'].create({'name': 'VAT 14% (test)', 'amount': 14, 'amount_type': 'percent', 'type_tax_use': 'sale', 'company_id': self.company.id})
+        r = self.env['account.move'].browse(self.env['account.move.reversal'].with_context(active_model='account.move', active_ids=m.ids).create(
+            {'journal_id': m.journal_id.id, 'date': m.invoice_date}).refund_moves()['res_id'])
+        r.invoice_line_ids.write({'tax_ids': [Command.set(bad.ids)]})
+        r.action_post()
+        self.assertEqual(r.beep_etims_state, 'failed')
+        r.button_draft()
+        r.invoice_line_ids.write({'tax_ids': [Command.set(self.vat16.ids)]})
+        r.action_post()
+        self.assertEqual(r.beep_etims_state, 'pending', r.beep_etims_error)
+        self.send()
+        self.send()
+        self.assertEqual(self.job(r).status, 'signed', self.job(r).error)
 
     def test_11_settings_validation_and_key_storage(self):
         with self.assertRaises(ValidationError):

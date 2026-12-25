@@ -2,9 +2,10 @@
 # the commit), the KRA receipt shown on the form and printed on the PDF, and a signed (or possibly signed) invoice can
 # no longer be reset to draft or cancelled: a credit note corrects it.
 #
-# Idempotency: one key per invoice and version ("odoo-<company>-<move id>-paid", "...-v2" ...). The version goes up
-# only when an invoice whose last document left nothing at Beep Tax (refused, invalid, or never built)
-# is reset and posted again; posting the same version twice, two crons, a crash: never a second KRA invoice.
+# Idempotency: one key per invoice and version ("odoo-<company>.<database>-<move id>-paid", "...-v2" ...). The version
+# goes up only when an invoice whose last document left nothing at Beep Tax (refused, invalid, or never built)
+# is reset and posted again; posting the same version twice, two crons, a crash: never a second KRA invoice. A credit
+# note posted again after such an end keeps its row, with the corrected document and a new key (connector.py).
 #
 # Copyright (C) 2026 Beep Africa Technologies Limited. License LGPL-3.0 or later.
 
@@ -15,7 +16,7 @@ from markupsafe import Markup
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
-from ..beep_core import connector, credit_builder, erp_invoice, keys, sale_builder, strings
+from ..beep_core import connector, erp_invoice, keys, sale_builder, strings
 from ..beep_core.errors import BuildError
 
 REASONS = [('refund', 'Refund'), ('damaged', 'Damaged'), ('missing_quantity', 'Missing quantity'), ('missing_data', 'Missing data'),
@@ -75,40 +76,37 @@ class AccountMove(models.Model):
             if not cfg or not cfg.enabled:
                 continue
             settings = cfg._settings()
-            shop = str(move.company_id.id)
+            shop, key = str(move.company_id.id), cfg._store_key(move.company_id)
             prefix = cfg.reference_prefix or ''
             try:
                 inv = move._beep_describe(cfg, now)
-                order = erp_invoice.sale_order(inv, settings, prefix) if move.move_type == 'out_invoice' else None
+                doc = (erp_invoice.sale_order if move.move_type == 'out_invoice' else erp_invoice.credit_refund)(inv, settings, prefix)
             except BuildError as e:   # the invoice is posted all the same; its receipt waits for whoever can answer
+                if e.key == 'erp.zero':
+                    move.message_post(body='Beep Tax: ' + str(e))
+                    continue
                 inv, err = None, e
             if move.move_type == 'out_invoice':
                 version = max(1, move.beep_etims_version or 1)
                 if inv is None:
-                    connector.failed(store, PLATFORM, shop, shop, 'sale', str(move.id), str(move.id), keys.reference(prefix, move.name),
+                    connector.failed(store, PLATFORM, shop, key, 'sale', str(move.id), str(move.id), keys.reference(prefix, move.name),
                                      str(move.id) if version <= 1 else '%s-v%d' % (move.id, version), str(err), now)
                     r = 'failed'
                 else:
-                    r = connector.sale(store, PLATFORM, shop, shop, order, settings, now, version)
+                    r = connector.sale(store, PLATFORM, shop, key, doc, settings, now, version)
             else:
                 sale = move.reversed_entry_id
-                sale_job = store.by_key(keys.sale(PLATFORM, shop, str(sale.id) if (sale.beep_etims_version or 1) <= 1 else '%s-v%d' % (sale.id, sale.beep_etims_version))) if sale else None
+                sale_job = connector.find(store, keys.sale, PLATFORM, shop, key, str(sale.id) if (sale.beep_etims_version or 1) <= 1 else '%s-v%d' % (sale.id, sale.beep_etims_version)) if sale else None
                 ref = keys.reference(prefix, move.name)
                 if inv is None or not sale_job:
-                    connector.failed(store, PLATFORM, shop, shop, 'credit', str(move.id), str(sale.id or ''), ref, str(move.id),
-                                     str(err) if inv is None else strings.t('erp.no_sale'), now)
-                    r = 'failed'
+                    r = connector.failed(store, PLATFORM, shop, key, 'credit', str(move.id), str(sale.id or '') if sale else '', ref, str(move.id),
+                                         str(err) if inv is None else strings.t('erp.no_sale' if sale else 'erp.no_original'), now)
                 else:
-                    try:
-                        refund = erp_invoice.credit_refund(inv, settings, prefix)
-                        r = connector.credit(store, PLATFORM, shop, shop, str(sale.id), str(move.id), refund, now, sale_job['idem_key'])
-                    except BuildError as e:
-                        connector.failed(store, PLATFORM, shop, shop, 'credit', str(move.id), str(sale.id), ref, str(move.id), str(e), now)
-                        r = 'failed'
-            vals = {'beep_etims_state': 'failed' if r == 'failed' else 'pending', 'beep_etims_error': False}
-            if r == 'failed':
-                j = Job.search([('move_id', '=', move.id), ('kind', 'in', ('sale', 'credit'))], limit=1, order='id desc')
-                vals['beep_etims_error'] = j.error if j else False
+                    r = connector.credit(store, PLATFORM, shop, key, str(sale.id), str(move.id), doc, now, sale_job['idem_key'])
+            Job.invalidate_model()
+            j = move._beep_etims_job()  # what the queue says, also when this document was already there
+            st = j.status if j else 'pending'
+            vals = {'beep_etims_state': 'pending' if st == 'sending' else st, 'beep_etims_error': j.error if st == 'failed' else False}
             if move.move_type == 'out_invoice' and not move.beep_etims_version:
                 vals['beep_etims_version'] = 1
             move.sudo().with_context(beep_etims_internal=True).write(vals)
@@ -127,15 +125,17 @@ class AccountMove(models.Model):
         sale = self.reversed_entry_id
         sale_job = sale._beep_etims_job() if sale else None
         if not sale_job:
-            raise BuildError('erp.no_sale')
-        body = credit_builder.build(erp_invoice.credit_refund(inv, settings, prefix), PLATFORM, str(sale.id))
-        return dict(body, _sale_key=sale_job.idem_key)
+            raise BuildError('erp.no_sale' if sale else 'erp.no_original')
+        return connector.credit_body(self.env['beep.etims.job'].sudo()._store(), PLATFORM, job['shop'], str(sale.id),
+                                     erp_invoice.credit_refund(inv, settings, prefix), sale_job.idem_key, job)
 
     def _beep_describe(self, cfg, now):
         """This move in the shape of beep_core/erp_invoice.py (raises BuildError when it cannot be described)."""
         self.ensure_one()
-        if self.currency_id.name != 'KES':
-            raise BuildError('err.currency', (self.currency_id.name,))
+        fx = ''
+        if self.currency_id.name != 'KES' and self.company_id.currency_id.name == 'KES':  # Odoo keeps dollars per shilling
+            per = next((l.currency_rate for l in self.invoice_line_ids if l.currency_rate), 0)
+            fx = ('%.6f' % (1 / per)).rstrip('0').rstrip('.') if per else ''
         p = self.partner_id.commercial_partner_id
         lines = []
         for l in self.invoice_line_ids:
@@ -155,7 +155,8 @@ class AccountMove(models.Model):
                           'rate': '%.4f' % rate, 'class_key': str(taxes[:1].id) if taxes else '', 'letter': letter,
                           'item_class': cls, 'product_type': 'service' if (prod and prod.type == 'service') else 'goods',
                           'unit': (l.product_uom_id.beep_kra_unit or '') if l.product_uom_id else ''})
-        return {'id': str(self.id), 'number': self.name, 'currency': 'KES', 'total': '%.2f' % self.amount_total, 'posted_at': now, 'lines': lines,
+        return {'id': str(self.id), 'number': self.name, 'currency': self.currency_id.name, 'exchange_rate': fx,
+                'date': str(self.invoice_date or ''), 'total': '%.2f' % self.amount_total, 'posted_at': now, 'lines': lines,
                 'payment_type': cfg.payment_type or 'credit', 'reason': self.beep_credit_reason or 'refund',
                 'customer': {'pin': (p.vat or '').strip().upper(), 'company': p.name if p.is_company else '', 'name': p.name or '',
                              'phone': (p.mobile if 'mobile' in p._fields else '') or p.phone or ''}}
